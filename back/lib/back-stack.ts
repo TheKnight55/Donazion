@@ -80,7 +80,8 @@ export class BackStack extends cdk.Stack {
     const listInventoryResource = todoResource.addResource('listInventory')
     const showDashboardDonoCenterResource = todoResource.addResource('showDashboardDonoCenter')
     const addWishItemResource = todoResource.addResource('addWishItem')
-    
+    const removeWishItemResource = todoResource.addResource('removeWishItem')
+
     const integration_parameters = { 
        proxy: false,
        passthroughBehavior: apigw.PassthroughBehavior.WHEN_NO_MATCH,
@@ -557,6 +558,27 @@ export class BackStack extends cdk.Stack {
   addWishItemResource.addMethod(
     'POST',
     new apigw.LambdaIntegration(addWishItem_fn, integration_parameters),
+    response_parameters
+  )
+
+  const removeWishItem_fn = new lambdaNodejs.NodejsFunction(this, 'removeWishItem', {
+    runtime: lambda.Runtime.NODEJS_22_X,
+    handler: 'removeWishItem.handler',
+    code: lambda.Code.fromAsset(path.join(__dirname, 'removeWishItem')),
+    vpc: vpc,
+    environment: {
+      RDS_USER: rdsUser,
+      RDS_PASSWORD: rdsPassword,
+      RDS_DATABASE: rdsDatabase,
+      RDS_HOST: rdsHost,
+    },
+    securityGroups: [securityGroup],
+    timeout: Duration.seconds(3),
+  })
+
+  removeWishItemResource.addMethod(
+    'POST',
+    new apigw.LambdaIntegration(removeWishItem_fn, integration_parameters),
     response_parameters
   )
 
