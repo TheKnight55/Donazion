@@ -27,20 +27,15 @@ export const handler = async (event) => {
         });
     };
     // Note how this adds TYPES to the Promise (it will resolve to an array of string[])
-    const getPassword = (email) => {
+    const setPassword = (email, password) => {
         return new Promise((resolve, reject) => {
-            const selectQuery = "SELECT password FROM donazion.organization_login where email=?";
-            pool.query(selectQuery, [email], (error, rows) => {
+            const updateQuery = "UPDATE donazion.organization_login SET password = ? WHERE email = ?";
+            pool.query(updateQuery, [password, email], (error, result) => {
                 if (error) {
                     reject(new Error("Database error: " + error.message));
                 }
                 else {
-                    if (rows.length > 0 && rows[0]?.password !== undefined) {
-                        resolve(rows[0]?.password ?? null);
-                    }
-                    else {
-                        resolve(null);
-                    }
+                    resolve(result.affectedRows > 0);
                 }
             });
         });
@@ -51,25 +46,25 @@ export const handler = async (event) => {
             if (email === "") {
                 throw new Error("empty email in email field");
             }
-            const password = event.password;
+            const password = event.new_password;
             if (password === undefined || password === "") {
                 throw new Error("empty password in password field");
             }
             const exists = await validateOrgExists(email); // validate organization exists
             if (exists) {
                 console.log("Email exists!");
-                const existing_password = await getPassword(email); // and get all entries
-                if (password == existing_password) {
+                const new_password = await setPassword(email, password);
+                if (new_password) {
                     response.statusCode = 200; // success!
                     response.email = email;
-                    response.password = password;
-                    console.log("Password matches!");
+                    response.new_password = password;
+                    console.log("Password changed!");
                 }
                 else {
                     response.statusCode = 400; // failure
                     response.email = email;
-                    response.password = password;
-                    console.log("Passwords don't match");
+                    response.new_password = password;
+                    console.log("Passwords couldn't be changed");
                 }
             }
         }
@@ -85,4 +80,5 @@ export const handler = async (event) => {
     // Since pool is defined OUTSIDE of lambda function, no need to end() or close()
     return response;
 };
+//# sourceMappingURL=changePassword.mjs.map
 //# sourceMappingURL=changePassword.mjs.map

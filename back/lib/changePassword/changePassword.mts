@@ -2,15 +2,15 @@
 import mysql from 'mysql2';
 import type { RowDataPacket } from 'mysql2/promise'
 
-interface LoginEvent {
+interface ChangePwdEvent {
     email?: string;
-    password?: string;
+    new_password?: string;
 }
 
-interface LoginResponse {
+interface ChangePwdResponse {
     statusCode: number;
     email?: string;
-    password?: string;
+    new_password?: string;
     error?: string;
 }
 
@@ -26,9 +26,9 @@ const pool = mysql.createPool({
     database: process.env.RDS_DATABASE!,
     connectionLimit: 2, // keep small per lambda container
 });
-export const handler = async (event: LoginEvent): Promise<any> => {
+export const handler = async (event: ChangePwdEvent): Promise<any> => {
     // assume this will fail until proven that it will succeed.
-    let response: LoginResponse  = { statusCode: 400 };
+    let response: ChangePwdResponse  = { statusCode: 400 };
     // function that will Insert new ToDo list OR do nothing if already there
     const validateOrgExists = (email: string) => {
         return new Promise((resolve, reject) => {
@@ -50,20 +50,16 @@ export const handler = async (event: LoginEvent): Promise<any> => {
     }
 
     // Note how this adds TYPES to the Promise (it will resolve to an array of string[])
-    const getPassword = (email: string) => {
-        return new Promise<string | null>((resolve, reject) => {
-            const selectQuery = "SELECT password FROM donazion.organization_login where email=?";
-            pool.query<PasswordRow[]>(selectQuery, [email], (error, rows) => {
+    const setPassword = (email: string, password: string) => {
+        return new Promise<boolean>((resolve, reject) => {
+            const updateQuery = "UPDATE donazion.organization_login SET password = ? WHERE email = ?";
+
+            pool.query(updateQuery, [password, email], (error, result) => {
                 if (error) {
                     reject(new Error("Database error: " + error.message));
                 }
                 else {
-                    if (rows.length > 0 && rows[0]?.password !== undefined) {
-                        resolve(rows[0]?.password ?? null);
-                    }
-                    else {
-                        resolve(null);
-                    }
+                    resolve((result as any).affectedRows > 0);
                 }
             });
         });
@@ -74,25 +70,25 @@ export const handler = async (event: LoginEvent): Promise<any> => {
             if (email === "") {
                 throw new Error("empty email in email field");
             }
-            const password = event.password;
+            const password = event.new_password;
             if (password === undefined || password === "") {
                 throw new Error("empty password in password field");
             }
             const exists = await validateOrgExists(email); // validate organization exists
             if (exists) {
                 console.log("Email exists!");
-                const existing_password = await getPassword(email); // and get all entries
-                if (password == existing_password) {
+                const new_password = await setPassword(email, password);
+                if (new_password) {
                     response.statusCode = 200; // success!
                     response.email = email;
-                    response.password = password;
-                    console.log("Password matches!");
+                    response.new_password = password;
+                    console.log("Password changed!");
                 }
                 else {
                     response.statusCode = 400; // failure
                     response.email = email;
-                    response.password = password;
-                    console.log("Passwords don't match");
+                    response.new_password = password;
+                    console.log("Passwords couldn't be changed");
                 }
             }
         }
