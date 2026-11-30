@@ -14,7 +14,6 @@ export class BackStack extends cdk.Stack {
     super(scope, id, props);
 
     // The code that defines your stack goes here
-
     // example resource
     // const queue = new sqs.Queue(this, 'BackQueue', {
     //   visibilityTimeout: cdk.Duration.seconds(300)
@@ -69,6 +68,7 @@ export class BackStack extends cdk.Stack {
     const showDashboardOrgResource = todoResource.addResource('showDashboardOrg')
     const listDonationCentersOrgResource = todoResource.addResource('listDonationCentersOrg')
     const listDonationCentersDonResource = todoResource.addResource('listDonationCentersDon')
+    const listDonationCentersWishResource = todoResource.addResource('listDonationCentersWish')
     const uploadCategoryItemsResource = todoResource.addResource('uploadCategoryItems')
     const loginDonationCenterResource = todoResource.addResource('loginDonationCenter')
     const changePasswordResource = todoResource.addResource('changePassword')
@@ -79,6 +79,9 @@ export class BackStack extends cdk.Stack {
     const removeCategoryItemResource = todoResource.addResource('removeCategoryItem')
     const listInventoryResource = todoResource.addResource('listInventory')
 
+    const editCategoryItemResource = todoResource.addResource('editCategoryItem')
+    const removeCategoryItemResource = todoResource.addResource('removeCategoryItem')
+    const listInventoryResource = todoResource.addResource('listInventory')
     const integration_parameters = { 
        proxy: false,
        passthroughBehavior: apigw.PassthroughBehavior.WHEN_NO_MATCH,
@@ -280,6 +283,27 @@ export class BackStack extends cdk.Stack {
   listDonationCentersDonResource.addMethod(
     'POST',
     new apigw.LambdaIntegration(listDonationCentersDon_fn, integration_parameters),
+    response_parameters
+  )
+
+  const listDonationCentersWish_fn = new lambdaNodejs.NodejsFunction(this, 'listDonationCentersWish', {
+    runtime: lambda.Runtime.NODEJS_22_X,
+    handler: 'listDonationCentersWish.handler',
+    code: lambda.Code.fromAsset(path.join(__dirname, 'listDonationCentersWish')),
+    vpc: vpc,
+    environment: {
+      RDS_USER: process.env.RDS_USER!,
+      RDS_PASSWORD: process.env.RDS_PASSWORD!,
+      RDS_DATABASE: process.env.RDS_DATABASE!,
+      RDS_HOST: process.env.RDS_HOST!
+    },
+    securityGroups: [securityGroup],
+    timeout: Duration.seconds(3),
+  })
+
+  listDonationCentersWishResource.addMethod(
+    'POST',
+    new apigw.LambdaIntegration(listDonationCentersWish_fn, integration_parameters),
     response_parameters
   )
 
@@ -494,5 +518,6 @@ export class BackStack extends cdk.Stack {
     new apigw.LambdaIntegration(listInventory_fn, integration_parameters),
     response_parameters
   )
+
   }
 }
