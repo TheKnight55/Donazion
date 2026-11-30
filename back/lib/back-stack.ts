@@ -292,7 +292,7 @@ export class BackStack extends cdk.Stack {
     timeout: Duration.seconds(3),
   })
 
-  listDonationCentersDonResource.addMethod(
+  listDonationCentersWishResource.addMethod(
     'POST',
     new apigw.LambdaIntegration(listDonationCentersWish_fn, integration_parameters),
     response_parameters
