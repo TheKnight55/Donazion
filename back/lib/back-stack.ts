@@ -80,6 +80,7 @@ export class BackStack extends cdk.Stack {
     const listInventoryResource = todoResource.addResource('listInventory')
     const showDashboardDonoCenterResource = todoResource.addResource('showDashboardDonoCenter')
     const addWishItemResource = todoResource.addResource('addWishItem')
+    
     const integration_parameters = { 
        proxy: false,
        passthroughBehavior: apigw.PassthroughBehavior.WHEN_NO_MATCH,
