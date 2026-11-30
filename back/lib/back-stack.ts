@@ -78,7 +78,8 @@ export class BackStack extends cdk.Stack {
     const editCategoryItemResource = todoResource.addResource('editCategoryItem')
     const removeCategoryItemResource = todoResource.addResource('removeCategoryItem')
     const listInventoryResource = todoResource.addResource('listInventory')
-
+    const showDashboardDonoCenterResource = todoResource.addResource('showDashboardDonoCenter')
+    
     const integration_parameters = { 
        proxy: false,
        passthroughBehavior: apigw.PassthroughBehavior.WHEN_NO_MATCH,
@@ -513,6 +514,27 @@ export class BackStack extends cdk.Stack {
   listInventoryResource.addMethod(
     'POST',
     new apigw.LambdaIntegration(listInventory_fn, integration_parameters),
+    response_parameters
+  )
+
+  const showDashboardDonoCenter_fn = new lambdaNodejs.NodejsFunction(this, 'showDashboardDonoCenter', {
+    runtime: lambda.Runtime.NODEJS_22_X,
+    handler: 'showDashboardDonoCenter.handler',
+    code: lambda.Code.fromAsset(path.join(__dirname, 'showDashboardDonoCenter')),
+    vpc: vpc,
+    environment: {
+      RDS_USER: rdsUser,
+      RDS_PASSWORD: rdsPassword,
+      RDS_DATABASE: rdsDatabase,
+      RDS_HOST: rdsHost,
+    },
+    securityGroups: [securityGroup],
+    timeout: Duration.seconds(3),
+  })
+
+  showDashboardDonoCenterResource.addMethod(
+    'POST',
+    new apigw.LambdaIntegration(showDashboardDonoCenter_fn, integration_parameters),
     response_parameters
   )
 
