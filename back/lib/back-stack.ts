@@ -277,6 +277,27 @@ export class BackStack extends cdk.Stack {
     response_parameters
   )
 
+  const listDonationCentersWish_fn = new lambdaNodejs.NodejsFunction(this, 'listDonationCentersWish', {
+    runtime: lambda.Runtime.NODEJS_22_X,
+    handler: 'listDonationCentersWish.handler',
+    code: lambda.Code.fromAsset(path.join(__dirname, 'listDonationCentersWish')),
+    vpc: vpc,
+    environment: {
+      RDS_USER: process.env.RDS_USER!,
+      RDS_PASSWORD: process.env.RDS_PASSWORD!,
+      RDS_DATABASE: process.env.RDS_DATABASE!,
+      RDS_HOST: process.env.RDS_HOST!
+    },
+    securityGroups: [securityGroup],
+    timeout: Duration.seconds(3),
+  })
+
+  listDonationCentersDonResource.addMethod(
+    'POST',
+    new apigw.LambdaIntegration(listDonationCentersWish_fn, integration_parameters),
+    response_parameters
+  )
+
   // Add a POST method to the '/todo/uploadCategoryItems' resource
   const uploadCategoryItemsRegister_fn = new lambdaNodejs.NodejsFunction(this, 'uploadCategoryItems', {
     runtime: lambda.Runtime.NODEJS_22_X,
