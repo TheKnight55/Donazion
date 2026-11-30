@@ -5,8 +5,10 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
-  cacheComponents: true,
-  partialPrefetching: true,
+  reactCompiler: true,
+  output: 'export',
+  basePath: "",
+  trailingSlash: true,
   turbopack: {
     rules: {
       "*.css": {
