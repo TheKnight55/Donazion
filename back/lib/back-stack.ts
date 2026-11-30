@@ -75,6 +75,9 @@ export class BackStack extends cdk.Stack {
     const addItemResource = todoResource.addResource('addItem')
     const removeItemResource = todoResource.addResource('removeItem')
     const prepareBoxResource = todoResource.addResource('prepareBox')
+    const editCategoryItemResource = todoResource.addResource('editCategoryItem')
+    const removeCategoryItemResource = todoResource.addResource('removeCategoryItem')
+    const listInventoryResource = todoResource.addResource('listInventory')
 
     const integration_parameters = { 
        proxy: false,
@@ -428,5 +431,68 @@ export class BackStack extends cdk.Stack {
     new apigw.LambdaIntegration(prepareBox_fn, integration_parameters),
     response_parameters
     )
+
+  const editCategoryItem_fn = new lambdaNodejs.NodejsFunction(this, 'editCategoryItem', {
+    runtime: lambda.Runtime.NODEJS_22_X,
+    handler: 'editCategoryItem.handler',
+    code: lambda.Code.fromAsset(path.join(__dirname, 'editCategoryItem')),
+    vpc: vpc,
+    environment: {
+      RDS_USER: rdsUser,
+      RDS_PASSWORD: rdsPassword,
+      RDS_DATABASE: rdsDatabase,
+      RDS_HOST: rdsHost,
+    },
+    securityGroups: [securityGroup],
+    timeout: Duration.seconds(3),
+  })
+
+  editCategoryItemResource.addMethod(
+    'POST',
+    new apigw.LambdaIntegration(editCategoryItem_fn, integration_parameters),
+    response_parameters
+  )
+
+  const removeCategoryItem_fn = new lambdaNodejs.NodejsFunction(this, 'removeCategoryItem', {
+    runtime: lambda.Runtime.NODEJS_22_X,
+    handler: 'removeCategoryItem.handler',
+    code: lambda.Code.fromAsset(path.join(__dirname, 'removeCategoryItem')),
+    vpc: vpc,
+    environment: {
+      RDS_USER: rdsUser,
+      RDS_PASSWORD: rdsPassword,
+      RDS_DATABASE: rdsDatabase,
+      RDS_HOST: rdsHost,
+    },
+    securityGroups: [securityGroup],
+    timeout: Duration.seconds(3),
+  })
+
+  removeCategoryItemResource.addMethod(
+    'POST',
+    new apigw.LambdaIntegration(removeCategoryItem_fn, integration_parameters),
+    response_parameters
+  )
+
+  const listInventory_fn = new lambdaNodejs.NodejsFunction(this, 'listInventory', {
+    runtime: lambda.Runtime.NODEJS_22_X,
+    handler: 'listInventory.handler',
+    code: lambda.Code.fromAsset(path.join(__dirname, 'listInventory')),
+    vpc: vpc,
+    environment: {
+      RDS_USER: rdsUser,
+      RDS_PASSWORD: rdsPassword,
+      RDS_DATABASE: rdsDatabase,
+      RDS_HOST: rdsHost,
+    },
+    securityGroups: [securityGroup],
+    timeout: Duration.seconds(3),
+  })
+
+  listInventoryResource.addMethod(
+    'POST',
+    new apigw.LambdaIntegration(listInventory_fn, integration_parameters),
+    response_parameters
+  )
   }
 }
