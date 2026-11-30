@@ -63,4 +63,4 @@ export const handler = async (event) => {
     }
     return response;
 };
-//# sourceMappingURL=editCategoryItems.mjs.map
+//# sourceMappingURL=editCategoryItem.mjs.map

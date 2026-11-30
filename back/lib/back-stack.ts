@@ -73,6 +73,7 @@ export class BackStack extends cdk.Stack {
     const loginDonationCenterResource = todoResource.addResource('loginDonationCenter')
     const editCategoryItemResource = todoResource.addResource('editCategoryItem')
     const removeCategoryItemResource = todoResource.addResource('removeCategoryItem')
+
     const integration_parameters = { 
        proxy: false,
        passthroughBehavior: apigw.PassthroughBehavior.WHEN_NO_MATCH,
@@ -292,7 +293,7 @@ export class BackStack extends cdk.Stack {
     timeout: Duration.seconds(3),
   })
 
-  listDonationCentersDonResource.addMethod(
+  listDonationCentersWishResource.addMethod(
     'POST',
     new apigw.LambdaIntegration(listDonationCentersWish_fn, integration_parameters),
     response_parameters
