@@ -79,9 +79,6 @@ export class BackStack extends cdk.Stack {
     const removeCategoryItemResource = todoResource.addResource('removeCategoryItem')
     const listInventoryResource = todoResource.addResource('listInventory')
 
-    const editCategoryItemResource = todoResource.addResource('editCategoryItem')
-    const removeCategoryItemResource = todoResource.addResource('removeCategoryItem')
-    const listInventoryResource = todoResource.addResource('listInventory')
     const integration_parameters = { 
        proxy: false,
        passthroughBehavior: apigw.PassthroughBehavior.WHEN_NO_MATCH,
