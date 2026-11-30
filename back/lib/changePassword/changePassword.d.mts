@@ -1,7 +1,7 @@
-interface LoginEvent {
+interface ChangePwdEvent {
     email?: string;
-    password?: string;
+    new_password?: string;
 }
-export declare const handler: (event: LoginEvent) => Promise<any>;
+export declare const handler: (event: ChangePwdEvent) => Promise<any>;
 export {};
 //# sourceMappingURL=changePassword.d.mts.map

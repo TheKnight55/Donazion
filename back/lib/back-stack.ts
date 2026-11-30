@@ -71,6 +71,11 @@ export class BackStack extends cdk.Stack {
     const listDonationCentersDonResource = todoResource.addResource('listDonationCentersDon')
     const uploadCategoryItemsResource = todoResource.addResource('uploadCategoryItems')
     const loginDonationCenterResource = todoResource.addResource('loginDonationCenter')
+    const changePasswordResource = todoResource.addResource('changePassword')
+    const addItemResource = todoResource.addResource('addItem')
+    const removeItemResource = todoResource.addResource('removeItem')
+    const prepareBoxResource = todoResource.addResource('prepareBox')
+
     const integration_parameters = { 
        proxy: false,
        passthroughBehavior: apigw.PassthroughBehavior.WHEN_NO_MATCH,
@@ -337,6 +342,90 @@ export class BackStack extends cdk.Stack {
   removeCategoryResource.addMethod(
     'POST',
     new apigw.LambdaIntegration(removeCategory_fn, integration_parameters),
+    response_parameters
+    )
+
+  const changePassword_fn = new lambdaNodejs.NodejsFunction(this, 'changePassword', {
+    runtime: lambda.Runtime.NODEJS_22_X,
+    handler: 'changePassword.handler',
+    code: lambda.Code.fromAsset(path.join(__dirname, 'changePassword')),
+    vpc: vpc,
+    environment: {
+      RDS_USER: rdsUser,
+      RDS_PASSWORD: rdsPassword,
+      RDS_DATABASE: rdsDatabase,
+      RDS_HOST: rdsHost,
+    },
+    securityGroups: [securityGroup],
+    timeout: Duration.seconds(3),
+  })
+
+  changePasswordResource.addMethod(
+    'POST',
+    new apigw.LambdaIntegration(changePassword_fn, integration_parameters),
+    response_parameters
+    )
+
+  const addItem_fn = new lambdaNodejs.NodejsFunction(this, 'addItem', {
+    runtime: lambda.Runtime.NODEJS_22_X,
+    handler: 'addItem.handler',
+    code: lambda.Code.fromAsset(path.join(__dirname, 'addItem')),
+    vpc: vpc,
+    environment: {
+      RDS_USER: rdsUser,
+      RDS_PASSWORD: rdsPassword,
+      RDS_DATABASE: rdsDatabase,
+      RDS_HOST: rdsHost,
+    },
+    securityGroups: [securityGroup],
+    timeout: Duration.seconds(3),
+  })
+
+  addItemResource.addMethod(
+    'POST',
+    new apigw.LambdaIntegration(addItem_fn, integration_parameters),
+    response_parameters
+    )
+
+  const removeItem_fn = new lambdaNodejs.NodejsFunction(this, 'removeItem', {
+    runtime: lambda.Runtime.NODEJS_22_X,
+    handler: 'removeItem.handler',
+    code: lambda.Code.fromAsset(path.join(__dirname, 'removeItem')),
+    vpc: vpc,
+    environment: {
+      RDS_USER: rdsUser,
+      RDS_PASSWORD: rdsPassword,
+      RDS_DATABASE: rdsDatabase,
+      RDS_HOST: rdsHost,
+    },
+    securityGroups: [securityGroup],
+    timeout: Duration.seconds(3),
+  })
+
+  removeItemResource.addMethod(
+    'POST',
+    new apigw.LambdaIntegration(removeItem_fn, integration_parameters),
+    response_parameters
+    )
+
+  const prepareBox_fn = new lambdaNodejs.NodejsFunction(this, 'prepareBox', {
+    runtime: lambda.Runtime.NODEJS_22_X,
+    handler: 'prepareBox.handler',
+    code: lambda.Code.fromAsset(path.join(__dirname, 'prepareBox')),
+    vpc: vpc,
+    environment: {
+      RDS_USER: rdsUser,
+      RDS_PASSWORD: rdsPassword,
+      RDS_DATABASE: rdsDatabase,
+      RDS_HOST: rdsHost,
+    },
+    securityGroups: [securityGroup],
+    timeout: Duration.seconds(3),
+  })
+
+  prepareBoxResource.addMethod(
+    'POST',
+    new apigw.LambdaIntegration(prepareBox_fn, integration_parameters),
     response_parameters
     )
   }
