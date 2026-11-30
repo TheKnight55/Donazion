@@ -31,4 +31,4 @@ interface RequestPayload {
 }
 export declare const handler: (event: RequestPayload) => Promise<any>;
 export {};
-//# sourceMappingURL=editCategoryItems.d.mts.map
+//# sourceMappingURL=editCategoryItem.d.mts.map
