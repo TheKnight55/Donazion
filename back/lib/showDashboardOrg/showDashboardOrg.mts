@@ -154,7 +154,5 @@ export const handler = async (event: any): Promise<any> => {
 
   }
 
-  // Since pool is defined OUTSIDE of lambda function,
-  // no need to end() or close()
   return response
 }
