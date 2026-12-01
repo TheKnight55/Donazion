@@ -56,6 +56,41 @@ export default function Home() {
     setRedraw(redraw+1)
   }
 
+  const changePassword = () => {
+    const email = document.getElementById("old_user") as HTMLInputElement
+    const new_password = document.getElementById("new_pwd") as HTMLInputElement
+    const new_password2 = document.getElementById("new_pwd2") as HTMLInputElement
+
+    // just get all values from the response, and use that
+    console.log("Email:", email.value)
+    console.log("Password entered:", new_password.value ? "Yes" : "No")
+    if (new_password.value==new_password2.value) {
+      let endpoint = "/changePassword"
+      instance.post(endpoint, {email: email.value, new_password: new_password.value}).then((response) => {
+      let status = response.data.statusCode
+      let resultComp = response.data.body
+      if (status == 200) {
+        setResult(resultComp)
+        console.log("status"+status)
+        router.push('/organization')
+        console.log("LOGGED IN")
+
+      } else {
+        setResult("error:" + resultComp)
+        console.log(status)
+        console.log("error:" + resultComp)
+        console.log("NOT LOGGED IN")
+      }
+    }).catch(function (error) {
+      // this is a 500-type error, where there is no such API on the server side
+      setResult(error)
+    })
+    } else {
+      console.log("Passwords don't match")
+    }
+    setRedraw(redraw+1)
+  }
+
   return (
     <div>
       <main>
@@ -65,17 +100,28 @@ export default function Home() {
         <button onClick={() => login()}>Log In</button>
 
         <div>
-        <label>Log in as: </label>
+          <label>Log in as: </label>
 
-        <select
-            value={selected}
-            onChange={(e) => setSelected(e.target.value)}>
-            <option value="Organization" className="{styles.option}">Organization</option>
-            <option value="Donation center" className={styles.option}>Donation Center</option>
-        </select>
+          <select
+              value={selected}
+              onChange={(e) => setSelected(e.target.value)}>
+              <option value="Organization" className="{styles.option}">Organization</option>
+              <option value="Donation center" className={styles.option}>Donation Center</option>
+          </select>
 
-        <p>Selected: {selected}</p>
+          <p>Selected: {selected}</p>
         </div>
+        {selected === "Organization" && (
+              <div>
+                <h2>Username:</h2>
+                <input id="old_user"></input>
+                <h2>New Password:</h2>
+                <input id="new_pwd"></input>
+                <h2>Confirm Password:</h2>
+                <input id="new_pwd2"></input>
+                <button onClick={() => changePassword()}>Change Password</button>
+              </div>
+            )}
 
       </main>
     </div>

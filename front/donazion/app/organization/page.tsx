@@ -27,7 +27,7 @@ export default function OrganizationDashboard() {
     const router = useRouter()
     const [categories, setCategories] = React.useState<DashboardCategory[]>([]);
 
-    const loadDashboard = () => { // loads the current database values
+    const loadDashboard = () => {
         instance.post('/showDashboardOrg', {})
             .then((response) => {
                 if (response.data.statusCode === 200) {
@@ -38,7 +38,7 @@ export default function OrganizationDashboard() {
             });
     }
 
-    React.useEffect(() => { // Gets the current categories and category items from the database on start
+    React.useEffect(() => {
         loadDashboard()
     }, []);
     
@@ -95,7 +95,7 @@ export default function OrganizationDashboard() {
               <button onClick={() => add_catItems(c.name)}>Add category item</button>
               <button onClick={() => removeCategory(c.name)}>Remove Category</button>
               <ul>
-                  {c.items.map(i => (
+                  {(c.items || []).map(i => (
                       <li key={i.name}>
                           {i.name}: ${i.minPrice.toFixed(2)} to ${i.maxPrice.toFixed(2)}
                       </li>
