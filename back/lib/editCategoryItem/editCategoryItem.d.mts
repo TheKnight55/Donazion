@@ -1,4 +1,3 @@
-import type { RowDataPacket } from 'mysql2/promise';
 /**
  * Edit Category Item use case
  *
@@ -7,12 +6,6 @@ import type { RowDataPacket } from 'mysql2/promise';
  * If the minimum price is higher than the maximum price, return 400 error
  * If multiple items are given and one or more failed, but not all, return 207 error
  */
-interface CategoryItem extends RowDataPacket {
-    category: string;
-    name: string;
-    min_price: number;
-    max_price: number;
-}
 /**
  * Incoming JSON payload:
  *
@@ -27,7 +20,11 @@ interface CategoryItem extends RowDataPacket {
  *  }
  */
 interface RequestPayload {
-    categoryItem: CategoryItem;
+    category: string;
+    oldName: string;
+    newName?: string;
+    new_min_price?: number;
+    new_max_price?: number;
 }
 export declare const handler: (event: RequestPayload) => Promise<any>;
 export {};
