@@ -11,15 +11,31 @@ const pool = mysql.createPool({
 export const handler = async (event) => {
     // assume this will fail until proven that it will succeed
     let response = { statusCode: 400 };
-    const editCatItem = (item) => {
+    const getCurrentCatItem = (category, name) => {
         return new Promise((resolve, reject) => {
-            const updateQuery = "UPDATE donazion.category_item SET min_price = ?, max_price = ? WHERE category = ?, name = ?";
-            pool.query(updateQuery, [item.min_price, item.max_price, item.category, item.name], (error, result) => {
+            const getQuery = "SELECT * FROM donazion.category_item WHERE category=? AND name=?";
+            pool.query(getQuery, [category, name], (error, rows) => {
                 if (error) {
                     reject(new Error("Database error: " + error.message));
                 }
+                else if (rows[0]) {
+                    resolve(rows[0]);
+                }
                 else {
-                    resolve(result);
+                    reject(new Error("category item does not exist"));
+                }
+            });
+        });
+    };
+    const editCatItem = (category, oldName, newItem) => {
+        return new Promise((resolve, reject) => {
+            const updateQuery = "UPDATE donazion.category_item SET name = ?, min_price = ?, max_price = ? WHERE category = ? AND name = ?";
+            pool.query(updateQuery, [newItem.name, newItem.min_price, newItem.max_price, category, oldName], (error, result) => {
+                if (error) {
+                    reject(new Error("Database error: " + error.message)); // If getCurrentCatItem ran first, this shouldn't happen
+                }
+                else {
+                    resolve(result.affectedRows > 0); // If it exists, which is should because we checked if it exists in getCurrentCatItem, then it will return true, else false
                 }
             });
         });
@@ -38,28 +54,56 @@ export const handler = async (event) => {
         });
     };
     try {
-        if (!event.categoryItem.category) {
-            throw new Error("empty category");
+        const category = event.category;
+        if (!category)
+            throw new Error("empty category"); // Both of these are needed to find the correct category item
+        if (!event.oldName)
+            throw new Error("empty old name");
+        const currentItem = await getCurrentCatItem(category, event.oldName);
+        let newItem = { ...currentItem }; // Copies every value from current item to new item
+        // By default, new item is the same as old item, 
+        // but if new data was given, then it will replace that old data with the new data
+        if (event.newName) { // If new name exists
+            newItem.name = event.newName; // replace new item name with the new name
         }
-        if (!event.categoryItem.name) {
-            throw new Error("empty item name");
+        if (event.new_min_price != null) {
+            const min = Number(event.new_min_price);
+            if (String(event.new_min_price).trim() === "" || !Number.isFinite(min))
+                throw new Error("minimum price must be a number");
+            if (min < 0)
+                throw new Error("minimum price must be 0 or greater");
+            newItem.min_price = min;
         }
-        if (Number(event.categoryItem.min_price) < 0) {
-            throw new Error("minimum price is less than zero");
+        if (event.new_max_price != null) {
+            const max = Number(event.new_max_price);
+            if (String(event.new_max_price).trim() === "" || !Number.isFinite(max))
+                throw new Error("maximum price must be a number");
+            if (max < 0)
+                throw new Error("maximum price must be 0 or greater");
+            newItem.max_price = max;
         }
-        if (Number.isNaN(Number(event.categoryItem.min_price)) || Number.isNaN(Number(event.categoryItem.max_price))) { // Checks if the given min and max prices are numbers
-            throw new Error("prices must be numbers");
+        if (newItem.max_price < newItem.min_price)
+            throw new Error("maximum price must be greater than or equal to the minimum price");
+        const result = await editCatItem(category, currentItem.name, newItem);
+        if (result) {
+            response.statusCode = 200;
         }
-        if (Number(event.categoryItem.min_price) > Number(event.categoryItem.max_price)) {
-            throw new Error("minimum price is greater than the maximum price");
+        else {
+            throw new Error("During update, the category item was not found");
         }
-        await editCatItem(event.categoryItem);
-        response.categoryItems = await allCategoryItems();
     }
     catch (error) {
         console.error(error);
         response.statusCode = 400;
         response.error = error instanceof Error ? error.message : String(error);
+    }
+    // No matter what, this will always return the current category items
+    // the status code and error determine whether it worked or not
+    try {
+        response.categoryItems = await allCategoryItems();
+    }
+    catch (error) {
+        console.error(error);
     }
     return response;
 };
