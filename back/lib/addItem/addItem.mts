@@ -2,11 +2,11 @@
 import mysql from 'mysql2';
 import type { RowDataPacket } from 'mysql2/promise'
 
-interface CategoryEvent {
+interface AppendEvent {
     name?: string;
 }
 
-interface CategoryResponse {
+interface AppendEventResponse {
     statusCode: number;
     names?: string[];
     error?: string;
@@ -20,9 +20,9 @@ const pool = mysql.createPool({
     database: process.env.RDS_DATABASE!,
     connectionLimit: 2, // keep small per lambda container
 });
-export const handler = async (event: CategoryEvent): Promise<any> => {
+export const handler = async (event: AppendEvent): Promise<any> => {
     // assume this will fail until proven that it will succeed.
-    let response: CategoryResponse  = { statusCode: 400 };
+    let response: AppendEventResponse  = { statusCode: 400 };
     // function that will Insert new ToDo list OR do nothing if already there
 
     interface NameRow extends RowDataPacket {
