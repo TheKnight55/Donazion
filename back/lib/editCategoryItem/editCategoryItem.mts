@@ -5,9 +5,8 @@ import type { RowDataPacket } from 'mysql2/promise'
  * Edit Category Item use case
  * 
  * If the category does not exist, return 400 error
- * If there is already an item with the same name and category, return 400 error
+ * If there is no item with the that name and category, return 400 error
  * If the minimum price is higher than the maximum price, return 400 error
- * If multiple items are given and one or more failed, but not all, return 207 error
  */
 
 /**
@@ -118,6 +117,8 @@ export const handler = async (event: RequestPayload): Promise<any> => {
 
   try {
     const category:string = event.category
+    if (!category) throw new Error("empty category") // Both of these are needed to find the correct category item
+    if (!event.oldName) throw new Error("empty old name")
     const currentItem:CategoryItem = await getCurrentCatItem(category, event.oldName)
     let newItem:CategoryItem = {...currentItem} // Copies every value from current item to new item
     // By default, new item is the same as old item, 
@@ -127,14 +128,14 @@ export const handler = async (event: RequestPayload): Promise<any> => {
       newItem.name = event.newName // replace new item name with the new name
     }
     if (event.new_min_price != null) {
-      const min = event.new_min_price
-      if (typeof min !== "number" || !Number.isFinite(min)) throw new Error("minimum price must be a number")
+      const min = Number(event.new_min_price)
+      if (String(event.new_min_price).trim() === "" || !Number.isFinite(min)) throw new Error("minimum price must be a number")
       if (min < 0) throw new Error("minimum price must be 0 or greater")
       newItem.min_price = min
     }
     if (event.new_max_price != null) {
-      const max = event.new_max_price
-      if (typeof max !== "number" || !Number.isFinite(max)) throw new Error("maximum price must be a number")
+      const max = Number(event.new_max_price)
+      if (String(event.new_max_price).trim() === "" || !Number.isFinite(max)) throw new Error("maximum price must be a number")
       if (max < 0) throw new Error("maximum price must be 0 or greater")
       newItem.max_price = max
     }
@@ -152,8 +153,10 @@ export const handler = async (event: RequestPayload): Promise<any> => {
     response.statusCode = 400
     response.error = error instanceof Error ? error.message : String(error)
   }
-  
-  try {
+
+  // No matter what, this will always return the current category items
+  // the status code and error determine whether it worked or not
+  try { 
     response.categoryItems = await allCategoryItems()
   } catch (error) {
     console.error(error)

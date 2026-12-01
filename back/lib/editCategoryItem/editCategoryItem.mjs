@@ -55,6 +55,10 @@ export const handler = async (event) => {
     };
     try {
         const category = event.category;
+        if (!category)
+            throw new Error("empty category"); // Both of these are needed to find the correct category item
+        if (!event.oldName)
+            throw new Error("empty old name");
         const currentItem = await getCurrentCatItem(category, event.oldName);
         let newItem = { ...currentItem }; // Copies every value from current item to new item
         // By default, new item is the same as old item, 
@@ -63,16 +67,16 @@ export const handler = async (event) => {
             newItem.name = event.newName; // replace new item name with the new name
         }
         if (event.new_min_price != null) {
-            const min = event.new_min_price;
-            if (typeof min !== "number" || !Number.isFinite(min))
+            const min = Number(event.new_min_price);
+            if (String(event.new_min_price).trim() === "" || !Number.isFinite(min))
                 throw new Error("minimum price must be a number");
             if (min < 0)
                 throw new Error("minimum price must be 0 or greater");
             newItem.min_price = min;
         }
         if (event.new_max_price != null) {
-            const max = event.new_max_price;
-            if (typeof max !== "number" || !Number.isFinite(max))
+            const max = Number(event.new_max_price);
+            if (String(event.new_max_price).trim() === "" || !Number.isFinite(max))
                 throw new Error("maximum price must be a number");
             if (max < 0)
                 throw new Error("maximum price must be 0 or greater");
@@ -93,6 +97,8 @@ export const handler = async (event) => {
         response.statusCode = 400;
         response.error = error instanceof Error ? error.message : String(error);
     }
+    // No matter what, this will always return the current category items
+    // the status code and error determine whether it worked or not
     try {
         response.categoryItems = await allCategoryItems();
     }
