@@ -42,11 +42,6 @@ export const handler = async (event) => {
     };
     try {
         const name = event.name;
-        if (name == "retrieve") {
-            const names = await getCategories();
-            response.statusCode = 200;
-            response.names = names;
-        }
         if (name === undefined) {
             throw new Error("missing name field");
         }

@@ -81,4 +81,3 @@ export const handler = async (event) => {
     return response;
 };
 //# sourceMappingURL=changePassword.mjs.map
-//# sourceMappingURL=changePassword.mjs.map
