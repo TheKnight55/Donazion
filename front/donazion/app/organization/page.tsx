@@ -1,6 +1,6 @@
 "use client"
 import React from 'react'
-import axios from "axios"
+//import axios from "axios"
 import instance from "../aws"
 import { refresh } from "next/cache";
 import OrganizationHeader from "../../components/OrganizationHeader"
@@ -157,8 +157,8 @@ export default function OrganizationDashboard() {
             <div className="dashboard">
                 <h2>Organization Dashboard</h2>
                 <div className="dashboard-buttons">
-                    <button 
-                    //</div>onClick={() =>router.push("/organization/donation-centers")}
+                    <button
+                     onClick={() =>router.push("/organization/donation-centers")}
                     >List Donation Centers</button>
                 </div>
                 <section className="categories">
