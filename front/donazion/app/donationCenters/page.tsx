@@ -1,7 +1,7 @@
 "use client"
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import OrganizationHeader from "../../components/OrganizationHeader"
+import OrganizationHeader from "../OrganizationHeader"
 interface DonationCenter {
     name: string
     email: string
