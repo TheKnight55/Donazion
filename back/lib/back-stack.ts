@@ -81,6 +81,7 @@ export class BackStack extends cdk.Stack {
     const showDashboardDonoCenterResource = todoResource.addResource('showDashboardDonoCenter')
     const addWishItemResource = todoResource.addResource('addWishItem')
     const removeWishItemResource = todoResource.addResource('removeWishItem')
+    const completeDonationResource = todoResource.addResource('completeBoxDonation')
 
     const integration_parameters = { 
        proxy: false,
@@ -579,6 +580,27 @@ export class BackStack extends cdk.Stack {
   removeWishItemResource.addMethod(
     'POST',
     new apigw.LambdaIntegration(removeWishItem_fn, integration_parameters),
+    response_parameters
+  )
+
+  const completeBoxDonation_fn = new lambdaNodejs.NodejsFunction(this, 'completeBoxDonation', {
+    runtime: lambda.Runtime.NODEJS_22_X,
+    handler: 'completeBoxDonation.handler',
+    code: lambda.Code.fromAsset(path.join(__dirname, 'completeBoxDonation')),
+    vpc: vpc,
+    environment: {
+      RDS_USER: rdsUser,
+      RDS_PASSWORD: rdsPassword,
+      RDS_DATABASE: rdsDatabase,
+      RDS_HOST: rdsHost,
+    },
+    securityGroups: [securityGroup],
+    timeout: Duration.seconds(3),
+  })
+
+  completeDonationResource.addMethod(
+    'POST',
+    new apigw.LambdaIntegration(completeBoxDonation_fn, integration_parameters),
     response_parameters
   )
 
