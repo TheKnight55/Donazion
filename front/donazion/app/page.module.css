@@ -1,3 +1,14 @@
+.main {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+    background-color: #a39e9e;
+    padding: 60px;
+}
+
 .addCategory {
     margin-left: 200px;
     display: flex;
@@ -12,6 +23,8 @@ input {
 button {
   background: rgb(192, 101, 4);
   border-radius: 10px;
+  padding-inline: 8px;
+  font-weight:lighter;
 }
 
 .title {
@@ -22,4 +35,48 @@ button {
 .option {
     font-weight: bold;
     background: rgb(255, 213, 0);
+}
+.loginContainer{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+.system{
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+}
+
+.left{
+  background-color: #ffffff;
+  width: 800px;
+  min-height:800px;
+}
+.right{
+  background-color: #ecb83d;
+  width: 800px;
+  min-height: 800px;
+}
+
+.item {
+    display: flex;
+    flex-direction: row;
+}
+h1{
+    font-weight: bolder;
+    font-size: 40px;
+}
+#box{
+    font-weight: bold;
+    font-size: 26px;
+}
+.container{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+}
+.inline{
+    display: flex;
+    flex-direction: row;
 }
