@@ -3,7 +3,6 @@ import React from 'react'
 import axios from "axios"
 import instance from "../aws"
 import { refresh } from "next/cache";
-import OrganizationHeader from "../../components/OrganizationHeader"
 import { useRouter } from "next/navigation"
 import styles from "../page.module.css";
 
@@ -26,7 +25,7 @@ export default function OrganizationDashboard() {
     const [redraw, setRedraw] = React.useState(0)
     const router = useRouter()
     const [categories, setCategories] = React.useState<DashboardCategory[]>([]);
-
+    const [changePwd, setChangePwd] = React.useState(0)
     const loadDashboard = () => {
         instance.post('/showDashboardOrg', {})
             .then((response) => {
@@ -41,7 +40,42 @@ export default function OrganizationDashboard() {
     React.useEffect(() => {
         loadDashboard()
     }, []);
+
+    const changePassword = () => {
+        const email = document.getElementById("old_user") as HTMLInputElement
+        const new_password = document.getElementById("new_pwd") as HTMLInputElement
+        const new_password2 = document.getElementById("new_pwd2") as HTMLInputElement
     
+        // just get all values from the response, and use that
+        console.log("Email:", email.value)
+        console.log("Password entered:", new_password.value ? "Yes" : "No")
+        if (new_password.value==new_password2.value) {
+          let endpoint = "/changePassword"
+          instance.post(endpoint, {email: email.value, new_password: new_password.value}).then((response) => {
+          let status = response.data.statusCode
+          let resultComp = response.data.body
+          if (status == 200) {
+            setResult(resultComp)
+            console.log("status"+status)
+            router.push('/organization')
+            console.log("LOGGED IN")
+    
+          } else {
+            setResult("error:" + resultComp)
+            console.log(status)
+            console.log("error:" + resultComp)
+            console.log("NOT LOGGED IN")
+          }
+        }).catch(function (error) {
+          // this is a 500-type error, where there is no such API on the server side
+          setResult(error)
+        })
+        } else {
+          console.log("Passwords don't match")
+        }
+        setRedraw(redraw+1)
+    }
+
     const addCategory = () => {
         const category = document.getElementById("category") as HTMLInputElement
         // just get all values from the response, and use that
@@ -95,7 +129,7 @@ export default function OrganizationDashboard() {
               <button onClick={() => add_catItems(c.name)}>Add category item</button>
               <button onClick={() => removeCategory(c.name)}>Remove Category</button>
               <ul>
-                  {(c.items || []).map(i => (
+                  {(c.items).map(i => (
                       <li key={i.name}>
                           {i.name}: ${i.minPrice.toFixed(2)} to ${i.maxPrice.toFixed(2)}
                       </li>
@@ -153,7 +187,35 @@ export default function OrganizationDashboard() {
     }
     return (
         <main>
-            <OrganizationHeader />
+            <header className="org-header">
+                <div className="org-title">
+                    <span>Organization</span>
+                </div>
+                <div className="org-navigation">
+                    <button onClick={() => router.push("/organization")}>
+                        Dashboard
+                    </button>
+                    <button onClick={() => setChangePwd(1)}>
+                        Change Password
+                    </button>
+                    {changePwd==1 && (
+                        <div>
+                            <h2>Username:</h2>
+                            <input id="old_user"></input>
+                            <h2>New Password:</h2>
+                            <input id="new_pwd"></input>
+                            <h2>Confirm Password:</h2>
+                            <input id="new_pwd2"></input>
+                            <button onClick={() => changePassword()}>Set Password</button>
+                            <button onClick={() => setChangePwd(0)}>Close</button>
+                        </div>
+                    )}
+                    <br></br>
+                    <button onClick={() => router.push("/organization/donation-centers")}>
+                        List Donation Centers
+                    </button>
+                </div>
+            </header>
             <div className="dashboard">
                 <h2>Organization Dashboard</h2>
                 <div className="dashboard-buttons">
