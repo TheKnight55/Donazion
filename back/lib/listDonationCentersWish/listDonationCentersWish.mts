@@ -2,81 +2,26 @@ import mysql from 'mysql2'
 import type { RowDataPacket } from 'mysql2/promise'
 
 /**
- * Find DonationCenters by Wishlist Items use case for Donor
+ * Find Donation Centers by Wishlist Items
  *
- * Returns all registered donation centers that
- * have at least one of the requested items on
- * their wishlist, including their location.
- */
-
-/**
- * Incoming JSON payload:
+ * This Lambda handles two requests:
  *
- * {
- *   "items": [
- *      "Canned Food",
- *      "Jackets",
- *      "Blankets"
- *   ]
- * }
- */
-
-/**
- * Outgoing JSON payload:
+ * 1. Initial page load:
+ *    Returns all distinct wishlist item names.
  *
- * {
- *   "statusCode" : 200 | 400,
- *
- *   on success:
- *      "donationCenters" : [
- *          {
- *              "name" : "Food Pantry",
- *              "email" : "food@example.com",
- *              "street" : "100 Institute Rd",
- *              "city" : "Worcester",
- *              "state" : "MA",
- *              "zipcode" : "01609",
- *              "latitude" : 42.2746,
- *              "longitude" : -71.8056
- *          }
- *      ]
- *
- *   on failure:
- *      "error" : "e"
- * }
+ * 2. Search:
+ *    Returns registered donation centers that have
+ *    at least one of the requested items on their wishlist.
  */
 
 interface ResponsePayload {
-  statusCode: number,
-  donationCenters?: DonationCenter[],
-  error?: string
+    statusCode: number,
+    items?: string[],
+    donationCenters?: DonationCenter[],
+    error?: string
 }
 
 interface DonationCenter {
-  name: string,
-  email: string,
-  street: string,
-  city: string,
-  state: string,
-  zipcode: string,
-  latitude: number,
-  longitude: number
-}
-
-// specify credentials. Created OUTSIDE handler, so it can be reused
-const pool = mysql.createPool({
-    host: process.env.RDS_HOST!,
-    user: process.env.RDS_USER!,
-    password: process.env.RDS_PASSWORD!,
-    database: process.env.RDS_DATABASE!,
-    connectionLimit: 2,
-})
-
-export const handler = async (event: any): Promise<any> => {
-
-  let response:ResponsePayload = { statusCode: 400 }
-
-  interface DonationCenterRow extends RowDataPacket {
     name: string,
     email: string,
     street: string,
@@ -85,78 +30,147 @@ export const handler = async (event: any): Promise<any> => {
     zipcode: string,
     latitude: number,
     longitude: number
-  }
+}
 
-  const getDonationCenters = () => {
-    return new Promise<DonationCenter[]>((resolve, reject) => {
+interface WishlistItemRow extends RowDataPacket {
+    item_name: string
+}
 
-      const selectQuery = `
-        SELECT
-          dc.name,
-          dc.email,
-          l.street,
-          l.city,
-          l.state,
-          l.zipcode,
-          l.latitude,
-          l.longitude
+interface DonationCenterRow extends RowDataPacket {
+    name: string,
+    email: string,
+    street: string,
+    city: string,
+    state: string,
+    zipcode: string,
+    latitude: number,
+    longitude: number
+}
 
-        FROM donazion.donation_center dc
+// Specify credentials. Created OUTSIDE handler, so it can be reused.
+const pool = mysql.createPool({
+    host: process.env.RDS_HOST!,
+    user: process.env.RDS_USER!,
+    password: process.env.RDS_PASSWORD!,
+    database: process.env.RDS_DATABASE!,
+    connectionLimit: 2,
+})
 
-        LEFT JOIN donazion.location l
-          ON dc.name = l.donation_center_name
+export const handler = async (event: any): Promise<ResponsePayload> => {
 
-        LEFT JOIN donazion.wishlist w
-          ON dc.name = w.donation_center_name
+    try {
 
-        WHERE dc.registered = 1
-          AND w.item_name IN (?)
-
-        ORDER BY dc.name
-      `
-
-      pool.query<DonationCenterRow[]>(
-        selectQuery,
-        [event.items],
-        (error, rows) => {
-
-          if (error) {
-            reject(new Error("Database error: " + error.message))
-          } else {
-
-            let donationCenters:DonationCenter[] =
-              rows.map((row):DonationCenter => ({
-                name: row.name,
-                email: row.email,
-                street: row.street,
-                city: row.city,
-                state: row.state,
-                zipcode: row.zipcode,
-                latitude: row.latitude,
-                longitude: row.longitude
-              }))
-
-            resolve(donationCenters || [])
-          }
-
+        // Get the request data.
+        // Supports both direct event data and API Gateway body data.
+        if (typeof event.body === "string") {
+            event = JSON.parse(event.body)
         }
-      )
-    })
-  }
 
-  try {
+        /*
+         * REQUEST 1:
+         * Page initially loads.
+         * Return all available wishlist item names.
+         */
+        if (event.items === undefined) {
 
-    const donationCenters:DonationCenter[] =
-      await getDonationCenters()
+            const selectQuery = `
+                SELECT DISTINCT w.item_name
 
-    response.statusCode = 200
-    response.donationCenters = donationCenters
+                FROM donazion.wishlist w
 
-  } catch (error) {
+                INNER JOIN donazion.donation_center dc
+                    ON w.donation_center_name = dc.name
 
-    response.error = `error: ${JSON.stringify(event)}`
+                WHERE dc.registered = 1
 
-  }
+                ORDER BY w.item_name
+            `
 
-  return response
+            const [rows] = await pool.promise().query<WishlistItemRow[]>(
+                selectQuery
+            )
+
+            const items = rows.map((row) => row.item_name)
+
+            return {
+                statusCode: 200,
+                items: items
+            }
+        }
+
+        /*
+         * REQUEST 2:
+         * Donor selected wishlist items and clicked Search.
+         * Validate the selected items before querying.
+         */
+        if (
+            !Array.isArray(event.items) ||
+            event.items.length === 0 ||
+            !event.items.every(
+                (item: any) => typeof item === "string" && item.trim().length > 0
+            )
+        ) {
+            return {
+                statusCode: 400,
+                error: "Please select at least one valid wishlist item."
+            }
+        }
+
+        const selectQuery = `
+            SELECT DISTINCT
+                dc.name,
+                dc.email,
+                l.street,
+                l.city,
+                l.state,
+                l.zipcode,
+                l.latitude,
+                l.longitude
+
+            FROM donazion.donation_center dc
+
+            LEFT JOIN donazion.location l
+                ON dc.name = l.donation_center_name
+
+            INNER JOIN donazion.wishlist w
+                ON dc.name = w.donation_center_name
+
+            WHERE dc.registered = 1
+                AND w.item_name IN (?)
+
+            ORDER BY dc.name
+        `
+
+        const [rows] = await pool.promise().query<DonationCenterRow[]>(
+            selectQuery,
+            [event.items]
+        )
+
+        const donationCenters: DonationCenter[] = rows.map((row) => ({
+            name: row.name,
+            email: row.email,
+            street: row.street,
+            city: row.city,
+            state: row.state,
+            zipcode: row.zipcode,
+            latitude: row.latitude,
+            longitude: row.longitude
+        }))
+
+        return {
+            statusCode: 200,
+            donationCenters: donationCenters
+        }
+
+    } catch (error) {
+
+        console.error("Database error:", error)
+
+        return {
+            statusCode: 500,
+            error: error instanceof Error
+                ? error.message
+                : String(error)
+        }
+    }
 }

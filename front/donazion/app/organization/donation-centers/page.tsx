@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import instance from "../../aws"
-import OrganizationHeader from "../../../components/OrganizationHeader"
 
 
 interface DonationCenter {
@@ -92,7 +91,6 @@ const totalPages = Math.ceil(centers.length / pageSize)
 
     return (
         <main>
-            <OrganizationHeader />
 
             <div className="donation-centers-page">
 
@@ -227,6 +225,7 @@ const totalPages = Math.ceil(centers.length / pageSize)
                             setCurrentPage(1)
                         }}
                     >
+                        <option value="1">1</option>
                         <option value="3">3</option>
                         <option value="7">7</option>
                         <option value="10">10</option>
