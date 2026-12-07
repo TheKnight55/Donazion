@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import instance from "../../aws"
 import OrganizationHeader from "../../../components/OrganizationHeader"
 
+
 interface DonationCenter {
     name: string
     email: string
@@ -35,6 +36,18 @@ export default function ListDonationCenters() {
 
     const [error, setError] =
         useState("")
+
+    const [currentPage, setCurrentPage] = useState(1)
+    const [pageSize, setPageSize] = useState(10)
+
+    const startIndex = (currentPage - 1) * pageSize
+
+    const displayedCenters = centers.slice(
+        startIndex,
+        startIndex + pageSize
+    )
+
+const totalPages = Math.ceil(centers.length / pageSize)
 
     /*
      * Load donation centers from the Lambda.
@@ -75,6 +88,7 @@ export default function ListDonationCenters() {
 
         loadDonationCenters()
     }, [])
+
 
     return (
         <main>
@@ -118,72 +132,106 @@ export default function ListDonationCenters() {
                                 No registered donation centers found.
                             </p>
                         ) : (
-                            centers.map((center) => (
-                                <div
-                                    className="donation-center"
-                                    key={center.name}
+                            <div
+                                style={{
+                                    width: "100%",
+                                    overflowX: "auto",
+                                    marginTop: "20px"
+                                }}
+                            >
+                                <table
+                                    style={{
+                                        width: "100%",
+                                        borderCollapse: "collapse",
+                                        textAlign: "left",
+                                        backgroundColor: "white"
+                                    }}
                                 >
-                                    <h3>
-                                        {center.name}
-                                    </h3>
-
-                                    <p>
-                                        {center.street}
-                                    </p>
-
-                                    <p>
-                                        {center.city}, {center.state}{" "}
-                                        {center.zipcode}
-                                    </p>
-
-                                    <div className="inventory-summary">
-
-                                        <div>
-                                            <strong>
+                                    <thead>
+                                        <tr>
+                                            <th style={{ padding: "14px", backgroundColor: "#f2f2f2" }}>
+                                                Name
+                                            </th>
+                                            <th style={{ padding: "14px", backgroundColor: "#f2f2f2" }}>
+                                                Address
+                                            </th>
+                                            <th style={{ padding: "14px", backgroundColor: "#f2f2f2" }}>
+                                                Email
+                                            </th>
+                                            <th style={{ padding: "14px", backgroundColor: "#f2f2f2" }}>
                                                 Total Items
-                                            </strong>
-
-                                            <p>
-                                                {center.totalItems}
-                                            </p>
-                                        </div>
-
-                                        <div>
-                                            <strong>
+                                            </th>
+                                            <th style={{ padding: "14px", backgroundColor: "#f2f2f2" }}>
                                                 Inventory Value
-                                            </strong>
+                                            </th>
+                                        </tr>
+                                    </thead>
 
-                                            <p>
-                                                ${Number(center.totalValue).toFixed(2)}
-                                            </p>
-                                        </div>
+                                    <tbody>
+                                        {displayedCenters.map((center) => (
+                                            <tr key={center.name}>
+                                                <td style={{ padding: "14px", borderBottom: "1px solid #ddd" }}>
+                                                    {center.name}
+                                                </td>
 
-                                    </div>
-                                </div>
-                            ))
+                                                <td style={{ padding: "14px", borderBottom: "1px solid #ddd" }}>
+                                                    {center.street}, {center.city},{" "}
+                                                    {center.state} {center.zipcode}
+                                                </td>
+
+                                                <td style={{ padding: "14px", borderBottom: "1px solid #ddd" }}>
+                                                    {center.email}
+                                                </td>
+
+                                                <td style={{ padding: "14px", borderBottom: "1px solid #ddd" }}>
+                                                    {center.totalItems}
+                                                </td>
+
+                                                <td style={{ padding: "14px", borderBottom: "1px solid #ddd" }}>
+                                                    ${Number(center.totalValue).toFixed(2)}
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
                         )}
 
                     </div>
                 )}
 
                 <div className="pagination">
-                    <button disabled>
+
+                    <button
+                        onClick={() => setCurrentPage(currentPage - 1)}
+                        disabled={currentPage === 1}
+                    >
                         &lt;
                     </button>
 
                     <span>
-                        Page 1
+                        Page {currentPage} of {totalPages || 1}
                     </span>
 
-                    <button disabled>
+                    <button
+                        onClick={() => setCurrentPage(currentPage + 1)}
+                        disabled={currentPage >= totalPages}
+                    >
                         &gt;
                     </button>
 
-                    <select defaultValue="20">
+                    <select
+                        value={pageSize}
+                        onChange={(e) => {
+                            setPageSize(Number(e.target.value))
+                            setCurrentPage(1)
+                        }}
+                    >
+                        <option value="3">3</option>
+                        <option value="7">7</option>
                         <option value="10">10</option>
-                        <option value="20">20</option>
-                        <option value="50">50</option>
                     </select>
+
                 </div>
 
             </div>
