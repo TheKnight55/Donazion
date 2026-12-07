@@ -75,26 +75,34 @@ create table wishlist (
         REFERENCES donation_center(name) ON DELETE CASCADE -- If a donation center is removed, it's wishlist is automatically deleted
 );
 
-create table inventory ( -- If an item already exists, you have to increment the quantity yourself in the code
+create table inventory (
+    uid integer NOT NULL AUTO_INCREMENT,
     donation_center_name varchar(50) NOT NULL,
     item_name varchar(50) NOT NULL,
-    market_value decimal(6,2) NOT NULL,
-    quantity int NOT NULL,
-    CONSTRAINT inventory_item_name_pk PRIMARY KEY (item_name, market_value), -- If a donation center has multiple of the same item and the same value in their inventory, just adjust the quantity
+    market_value decimal(6, 2) NOT NULL,
+    CONSTRAINT uid_pk PRIMARY KEY (uid), -- uid is unique
     CONSTRAINT inventory_donation_center_name_fk FOREIGN KEY (donation_center_name)
-        REFERENCES donation_center(name) ON DELETE CASCADE, -- If a donation center is deleted, it's inventory is automatically deleted
-    CONSTRAINT inventory_quantity_ck CHECK (quantity >= 0) -- The quantity can never be negative
+        REFERENCES donation_center (name) ON DELETE CASCADE -- If a donation center is deleted, it's inventory is automatically deleted
 );
 
 -- Test values
-insert into organization_login values ('login@donazion.com', 'banana1234');
-insert into donation_center values ('Worcester Food Pantry', 'food.pantry@gmail.com', 'password123', false);
+insert into organization_login values ('login@donazion.com', 'peak');
+insert into donation_center (name, email, password) values ('Worcester Food Pantry', 'food.pantry@gmail.com', 'password123');
+insert into donation_center (name, email, password) values ('Worcester Clothes Drop', 'clothes.drop@gmail.com', 'password123');
+insert into donation_center (name, email, password) values ('Worcester ScrapYard', 'scrap.yard@gmail.com', 'password123');
 insert into location values ('Worcester Food Pantry', '100 Institute Rd.', 'Worcester', 'MA', '01609', '42.2767', '-71.8080');
-insert into inventory values ('Worcester Food Pantry', 'Air Conditioner', '300', '1');
-insert into inventory values ('Worcester Food Pantry', 'Beans', '5', '1');
-insert into inventory values ('Worcester Food Pantry', 'Soup', '300', '1');
+insert into inventory (donation_center_name, item_name, market_value) values ('Worcester Food Pantry', 'Air Conditioner', '300');
+insert into inventory (donation_center_name, item_name, market_value) values ('Worcester Food Pantry', 'Beans', '5');
+insert into inventory (donation_center_name, item_name, market_value) values ('Worcester Food Pantry', 'Soup', '300');
+insert into inventory (donation_center_name, item_name, market_value) values ('Worcester Food Pantry', 'Car Door', 200);
 insert into category values ('Clothes');
 insert into category values ('Devices');
+insert into category values ('Food');
+insert into category values ('Toys');
+insert into category values ('Utensils');
+insert into category_item values ('food', 'pasta', 1, 10);
+insert into category_item values ('Utensils', 'Cool Fork', 10, 20);
+insert into wishlist values ('Worcester ScrapYard', 'Car Door', 200);
 
 -- See all values in every table
 select * from donazion.organization_login;

@@ -72,15 +72,14 @@ export class BackStack extends cdk.Stack {
     const uploadCategoryItemsResource = todoResource.addResource('uploadCategoryItems')
     const loginDonationCenterResource = todoResource.addResource('loginDonationCenter')
     const changePasswordResource = todoResource.addResource('changePassword')
-    const addItemResource = todoResource.addResource('addItem')
-    const removeItemResource = todoResource.addResource('removeItem')
-    const prepareBoxResource = todoResource.addResource('prepareBox')
     const editCategoryItemResource = todoResource.addResource('editCategoryItem')
     const removeCategoryItemResource = todoResource.addResource('removeCategoryItem')
     const listInventoryResource = todoResource.addResource('listInventory')
     const showDashboardDonoCenterResource = todoResource.addResource('showDashboardDonoCenter')
     const addWishItemResource = todoResource.addResource('addWishItem')
     const removeWishItemResource = todoResource.addResource('removeWishItem')
+    const completeDonationResource = todoResource.addResource('completeBoxDonation')
+
     const integration_parameters = { 
        proxy: false,
        passthroughBehavior: apigw.PassthroughBehavior.WHEN_NO_MATCH,
@@ -392,69 +391,6 @@ export class BackStack extends cdk.Stack {
     response_parameters
     )
 
-  const addItem_fn = new lambdaNodejs.NodejsFunction(this, 'addItem', {
-    runtime: lambda.Runtime.NODEJS_22_X,
-    handler: 'addItem.handler',
-    code: lambda.Code.fromAsset(path.join(__dirname, 'addItem')),
-    vpc: vpc,
-    environment: {
-      RDS_USER: rdsUser,
-      RDS_PASSWORD: rdsPassword,
-      RDS_DATABASE: rdsDatabase,
-      RDS_HOST: rdsHost,
-    },
-    securityGroups: [securityGroup],
-    timeout: Duration.seconds(3),
-  })
-
-  addItemResource.addMethod(
-    'POST',
-    new apigw.LambdaIntegration(addItem_fn, integration_parameters),
-    response_parameters
-    )
-
-  const removeItem_fn = new lambdaNodejs.NodejsFunction(this, 'removeItem', {
-    runtime: lambda.Runtime.NODEJS_22_X,
-    handler: 'removeItem.handler',
-    code: lambda.Code.fromAsset(path.join(__dirname, 'removeItem')),
-    vpc: vpc,
-    environment: {
-      RDS_USER: rdsUser,
-      RDS_PASSWORD: rdsPassword,
-      RDS_DATABASE: rdsDatabase,
-      RDS_HOST: rdsHost,
-    },
-    securityGroups: [securityGroup],
-    timeout: Duration.seconds(3),
-  })
-
-  removeItemResource.addMethod(
-    'POST',
-    new apigw.LambdaIntegration(removeItem_fn, integration_parameters),
-    response_parameters
-    )
-
-  const prepareBox_fn = new lambdaNodejs.NodejsFunction(this, 'prepareBox', {
-    runtime: lambda.Runtime.NODEJS_22_X,
-    handler: 'prepareBox.handler',
-    code: lambda.Code.fromAsset(path.join(__dirname, 'prepareBox')),
-    vpc: vpc,
-    environment: {
-      RDS_USER: rdsUser,
-      RDS_PASSWORD: rdsPassword,
-      RDS_DATABASE: rdsDatabase,
-      RDS_HOST: rdsHost,
-    },
-    securityGroups: [securityGroup],
-    timeout: Duration.seconds(3),
-  })
-
-  prepareBoxResource.addMethod(
-    'POST',
-    new apigw.LambdaIntegration(prepareBox_fn, integration_parameters),
-    response_parameters
-    )
-
   const editCategoryItem_fn = new lambdaNodejs.NodejsFunction(this, 'editCategoryItem', {
     runtime: lambda.Runtime.NODEJS_22_X,
     handler: 'editCategoryItem.handler',
@@ -578,6 +514,27 @@ export class BackStack extends cdk.Stack {
   removeWishItemResource.addMethod(
     'POST',
     new apigw.LambdaIntegration(removeWishItem_fn, integration_parameters),
+    response_parameters
+  )
+
+  const completeBoxDonation_fn = new lambdaNodejs.NodejsFunction(this, 'completeBoxDonation', {
+    runtime: lambda.Runtime.NODEJS_22_X,
+    handler: 'completeBoxDonation.handler',
+    code: lambda.Code.fromAsset(path.join(__dirname, 'completeBoxDonation')),
+    vpc: vpc,
+    environment: {
+      RDS_USER: rdsUser,
+      RDS_PASSWORD: rdsPassword,
+      RDS_DATABASE: rdsDatabase,
+      RDS_HOST: rdsHost,
+    },
+    securityGroups: [securityGroup],
+    timeout: Duration.seconds(3),
+  })
+
+  completeDonationResource.addMethod(
+    'POST',
+    new apigw.LambdaIntegration(completeBoxDonation_fn, integration_parameters),
     response_parameters
   )
 
