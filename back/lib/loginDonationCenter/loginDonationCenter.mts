@@ -14,7 +14,6 @@ interface LoginResponse {
     name? : string
     error?: string
 }
-
 interface EmailRow extends RowDataPacket {
     email: string
 }

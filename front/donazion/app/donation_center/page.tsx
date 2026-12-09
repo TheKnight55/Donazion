@@ -70,16 +70,6 @@ export default function DonationCenterDashboard() {
     setRedraw(redraw+1)
   }
 
-  function simpleHash(str: string) {
-    let hash = 0;
-    for (let i = 0; i < str.length; i++) {
-    // Multiply by 31 ((hash << 5) - hash) and add character code
-    hash = ((hash << 5) - hash + str.charCodeAt(i)) | 0; 
-    }
-    // Convert to unsigned 32-bit integer and then base-36 string
-    return (hash >>> 0).toString(36);
-  }
-
   const lastPage = Math.max(0, Math.ceil(totalRows / pageSize) - 1)
 
   return (
