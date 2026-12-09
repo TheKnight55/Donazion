@@ -154,12 +154,6 @@ const totalPages = Math.ceil(centers.length / pageSize)
                                             <th style={{ padding: "14px", backgroundColor: "#f2f2f2" }}>
                                                 Email
                                             </th>
-                                            <th style={{ padding: "14px", backgroundColor: "#f2f2f2" }}>
-                                                Total Items
-                                            </th>
-                                            <th style={{ padding: "14px", backgroundColor: "#f2f2f2" }}>
-                                                Inventory Value
-                                            </th>
                                         </tr>
                                     </thead>
 
