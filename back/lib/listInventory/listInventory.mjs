@@ -22,7 +22,7 @@ export const handler = async (event) => {
     // one page of items
     const listItems = (name, limit, offset) => {
         return new Promise((resolve, reject) => {
-            const q = "SELECT item_name, market_value, quantity " +
+            const q = "SELECT item_name, market_value " +
                 "FROM donazion.inventory WHERE donation_center_name=? " +
                 "ORDER BY item_name, market_value LIMIT ? OFFSET ?";
             pool.query(q, [name, limit, offset], (error, rows) => {
@@ -33,13 +33,10 @@ export const handler = async (event) => {
             });
         });
     };
-    // totals across ALL pages, for the page count and the dashboard
-    const getTotals = (name) => {
+    // how many rows exist in total, so the page can work out the number of pages
+    const countItems = (name) => {
         return new Promise((resolve, reject) => {
-            const q = "SELECT COUNT(*) AS totalRows, " +
-                "COALESCE(SUM(quantity), 0) AS totalItems, " +
-                "COALESCE(SUM(quantity * market_value), 0) AS totalValue " +
-                "FROM donazion.inventory WHERE donation_center_name=?";
+            const q = "SELECT COUNT(*) AS totalRows FROM donazion.inventory WHERE donation_center_name=?";
             pool.query(q, [name], (error, rows) => {
                 if (error) {
                     reject(new Error("Database error: " + error.message));
@@ -47,10 +44,10 @@ export const handler = async (event) => {
                 else {
                     const row = rows[0];
                     if (row === undefined) {
-                        reject(new Error("Database error: no totals returned"));
+                        reject(new Error("Database error: no count returned"));
                     }
                     else {
-                        resolve(row);
+                        resolve(Number(row.totalRows));
                     }
                 }
             });
@@ -68,15 +65,11 @@ export const handler = async (event) => {
         if (!(await centerExists(name))) {
             throw new Error("donation center not found");
         }
-        const items = await listItems(name, pageSize, page * pageSize);
-        const totals = await getTotals(name);
-        response.statusCode = 200;
-        response.items = items;
+        response.items = await listItems(name, pageSize, page * pageSize);
+        response.totalRows = await countItems(name);
         response.page = page;
         response.pageSize = pageSize;
-        response.totalRows = Number(totals.totalRows);
-        response.totalItems = Number(totals.totalItems);
-        response.totalValue = Number(totals.totalValue);
+        response.statusCode = 200;
     }
     catch (error) {
         response.error = error.message;
