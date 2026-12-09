@@ -21,7 +21,6 @@ export default function OrganizationDashboard() {
     const [email, setEmail] = React.useState("")
     const [password, setPassword] = React.useState("")
     const [result, setResult] = React.useState("")
-    const [selected, setSelected] = React.useState("")
     const [redraw, setRedraw] = React.useState(0)
     const router = useRouter()
     const [categories, setCategories] = React.useState<DashboardCategory[]>([]);
@@ -45,27 +44,25 @@ export default function OrganizationDashboard() {
         const email = document.getElementById("old_user") as HTMLInputElement
         const new_password = document.getElementById("new_pwd") as HTMLInputElement
         const new_password2 = document.getElementById("new_pwd2") as HTMLInputElement
-    
-        // just get all values from the response, and use that
-        console.log("Email:", email.value)
-        console.log("Password entered:", new_password.value ? "Yes" : "No")
+        
         if (new_password.value==new_password2.value) {
-          let endpoint = "/changePassword"
-          instance.post(endpoint, {email: email.value, new_password: new_password.value}).then((response) => {
-          let status = response.data.statusCode
-          let resultComp = response.data.body
-          if (status == 200) {
-            setResult(resultComp)
-            console.log("status"+status)
-            router.push('/organization')
-            console.log("LOGGED IN")
-    
-          } else {
-            setResult("error:" + resultComp)
-            console.log(status)
-            console.log("error:" + resultComp)
-            console.log("NOT LOGGED IN")
-          }
+            const hashedPwd=simpleHash(new_password.value)
+            let endpoint = "/changePassword"
+            instance.post(endpoint, {email: email.value, new_password: hashedPwd}).then((response) => {
+            let status = response.data.statusCode
+            let resultComp = response.data.body
+            if (status == 200) {
+                sessionStorage.setItem("token", response.data.token);
+                setResult(resultComp)
+                console.log("status"+status)
+                router.push('/organization')
+                console.log("LOGGED IN")
+            } else {
+                setResult("error:" + resultComp)
+                console.log(status)
+                console.log("error:" + resultComp)
+                console.log("NOT LOGGED IN")
+            }
         }).catch(function (error) {
           // this is a 500-type error, where there is no such API on the server side
           setResult(error)
@@ -77,9 +74,10 @@ export default function OrganizationDashboard() {
     }
 
     const addCategory = () => {
+        const token = sessionStorage.getItem("token");
         const category = document.getElementById("category") as HTMLInputElement
         // just get all values from the response, and use that
-        instance.post('/addCategory', {name: category.value}).then((response) => {
+        instance.post('/addCategory', {name: category.value, token: token}).then((response) => {
         let status = response.data.statusCode
         let resultComp = response.data.body
         if (status == 200) {
@@ -120,6 +118,16 @@ export default function OrganizationDashboard() {
         setResult(error)
         })
         setRedraw(redraw+1)
+    }
+
+    function simpleHash(str: string) {
+        let hash = 0;
+        for (let i = 0; i < str.length; i++) {
+        // Multiply by 31 ((hash << 5) - hash) and add character code
+        hash = ((hash << 5) - hash + str.charCodeAt(i)) | 0; 
+        }
+        // Convert to unsigned 32-bit integer and then base-36 string
+        return (hash >>> 0).toString(36);
     }
 
     function list_category(c:DashboardCategory) {
@@ -203,9 +211,9 @@ export default function OrganizationDashboard() {
                             <h2>Username:</h2>
                             <input id="old_user"></input>
                             <h2>New Password:</h2>
-                            <input id="new_pwd"></input>
+                            <input id="new_pwd" type="password"></input>
                             <h2>Confirm Password:</h2>
-                            <input id="new_pwd2"></input>
+                            <input id="new_pwd2" type="password"></input>
                             <button onClick={() => changePassword()}>Set Password</button>
                             <button onClick={() => setChangePwd(0)}>Close</button>
                         </div>
