@@ -4,7 +4,7 @@
  * Incoming JSON:  { "name": "Some Center", "page": 0, "pageSize": 10 }   (page, pageSize optional)
  *
  * Outgoing JSON:
- *   success: statusCode 200, items[], page, pageSize, totalRows, totalItems, totalValue
+ *   success: statusCode 200, items[], page, pageSize, totalRows (for pagination only)
  *   failure: statusCode 400, error
  */
 interface RequestPayload {

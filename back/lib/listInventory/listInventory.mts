@@ -7,7 +7,7 @@ import type { RowDataPacket } from 'mysql2/promise'
  * Incoming JSON:  { "name": "Some Center", "page": 0, "pageSize": 10 }   (page, pageSize optional)
  *
  * Outgoing JSON:
- *   success: statusCode 200, items[], page, pageSize, totalRows, totalItems, totalValue
+ *   success: statusCode 200, items[], page, pageSize, totalRows (for pagination only)
  *   failure: statusCode 400, error
  */
 interface RequestPayload {
@@ -19,13 +19,10 @@ interface RequestPayload {
 interface ItemRow extends RowDataPacket {
   item_name: string
   market_value: number
-  quantity: number
 }
 
-interface TotalRow extends RowDataPacket {
+interface CountRow extends RowDataPacket {
   totalRows: number
-  totalItems: number
-  totalValue: number
 }
 
 interface CenterRow extends RowDataPacket {
@@ -56,7 +53,7 @@ export const handler = async (event: RequestPayload): Promise<any> => {
   // one page of items
   const listItems = (name: string, limit: number, offset: number) => {
     return new Promise<ItemRow[]>((resolve, reject) => {
-      const q = "SELECT item_name, market_value, quantity " +
+      const q = "SELECT item_name, market_value " +
                 "FROM donazion.inventory WHERE donation_center_name=? " +
                 "ORDER BY item_name, market_value LIMIT ? OFFSET ?"
       pool.query<ItemRow[]>(q, [name, limit, offset], (error, rows) => {
@@ -66,22 +63,19 @@ export const handler = async (event: RequestPayload): Promise<any> => {
     })
   }
 
-  // totals across ALL pages, for the page count and the dashboard
-  const getTotals = (name: string) => {
-    return new Promise<TotalRow>((resolve, reject) => {
-      const q = "SELECT COUNT(*) AS totalRows, " +
-                "COALESCE(SUM(quantity), 0) AS totalItems, " +
-                "COALESCE(SUM(quantity * market_value), 0) AS totalValue " +
-                "FROM donazion.inventory WHERE donation_center_name=?"
-      pool.query<TotalRow[]>(q, [name], (error, rows) => {
+  // how many rows exist in total, so the page can work out the number of pages
+  const countItems = (name: string) => {
+    return new Promise<number>((resolve, reject) => {
+      const q = "SELECT COUNT(*) AS totalRows FROM donazion.inventory WHERE donation_center_name=?"
+      pool.query<CountRow[]>(q, [name], (error, rows) => {
         if (error) {
           reject(new Error("Database error: " + error.message))
         } else {
           const row = rows[0]
           if (row === undefined) {
-            reject(new Error("Database error: no totals returned"))
+            reject(new Error("Database error: no count returned"))
           } else {
-            resolve(row)
+            resolve(Number(row.totalRows))
           }
         }
       })
@@ -101,16 +95,11 @@ export const handler = async (event: RequestPayload): Promise<any> => {
       throw new Error("donation center not found")
     }
 
-    const items = await listItems(name, pageSize, page * pageSize)
-    const totals = await getTotals(name)
-
-    response.statusCode = 200
-    response.items = items
+    response.items = await listItems(name, pageSize, page * pageSize)
+    response.totalRows = await countItems(name)
     response.page = page
     response.pageSize = pageSize
-    response.totalRows = Number(totals.totalRows)
-    response.totalItems = Number(totals.totalItems)
-    response.totalValue = Number(totals.totalValue)
+    response.statusCode = 200
   } catch (error) {
     response.error = (error as Error).message
   }

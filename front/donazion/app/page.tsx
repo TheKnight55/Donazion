@@ -40,7 +40,7 @@ export default function Home() {
         if (selected == "Organization") {
           router.push('/organization')
         } else {
-          router.push('/donation_center')
+          router.push('/donation_center?name=' + encodeURIComponent(response.data.name))
         }
         console.log("LOGGED IN")
 

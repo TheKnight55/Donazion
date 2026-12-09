@@ -12,17 +12,16 @@ export const handler = async (event) => {
     // assume this will fail until proven that it will succeed.
     let response = { statusCode: 400 };
     // function that will Insert new ToDo list OR do nothing if already there
-    const validateDCExists = (email) => {
+    const findCenter = (email) => {
         return new Promise((resolve, reject) => {
-            // When creating a new list, it only inserts if not already there...
-            const selectQuery = "SELECT * from donazion.donation_center where email=?";
+            const selectQuery = "SELECT name FROM donazion.donation_center WHERE email=?";
             pool.query(selectQuery, [email], (error, rows) => {
                 if (error) {
                     console.error("Database error: " + error.message);
                     reject(new Error("Database error: " + error.message));
                 }
                 else {
-                    resolve(rows && rows.length > 0);
+                    resolve(rows[0] ?? null);
                 }
             });
         });
@@ -56,14 +55,15 @@ export const handler = async (event) => {
             if (!password) {
                 throw new Error("empty password in password field");
             }
-            const exists = await validateDCExists(email); // validate organization exists
+            const exists = await findCenter(email); // validate organization exists
             if (exists) {
                 console.log("Email exists!");
                 const existing_password = await getPassword(email); // and get all entries
                 if (password == existing_password) {
                     response.statusCode = 200; // success!
                     response.email = email;
-                    response.token = password;
+                    response.password = password;
+                    response.name = exists.name;
                     console.log("Password matches!");
                     return response;
                 }

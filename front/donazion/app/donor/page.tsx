@@ -4,6 +4,7 @@ import axios from "axios"
 import instance from "../aws"
 import { refresh } from "next/cache";
 import styles from "../page.module.css";
+import { useRouter } from "next/navigation"
 
 interface Item {
     name: string,
@@ -25,12 +26,7 @@ export default function Home() {
   const [result, setResult] = React.useState("")
   const [items, setItems] = React.useState<Item[]>([])
   const [showBox, setShowBox] = React.useState(false);
-  const [boxSent, setBox] = React.useState(false);
-  const [categories, setCategories] = React.useState<Category[]>([]);
-  const [catItems, setCatIems] = React.useState<string[]>([]);
-  const [showCatItems, setShowCatItems] = React.useState(false);
-  const [categoryItem, setCategoryItem] = React.useState("");
-  React.useEffect(() => {getCategories();}, []);
+  const router = useRouter()
 
   function list_item(i:Item) {
     return (
@@ -188,9 +184,9 @@ export default function Home() {
         <div className='left'>
           <h1>Find a drop-off location</h1>
           <div className='container'>
-            <button>Find by List</button>
+            <button onClick={() =>router.push("/donor/donation-centers-list")}>Find by List</button>
+            <button onClick={() =>router.push("/donor/donation-centers-wishlist")}>Find by Wishlist</button>
             <button>Find by Map</button>
-            <button>Find by Wishlist</button>
           </div>
         </div>
         <div className='right'>

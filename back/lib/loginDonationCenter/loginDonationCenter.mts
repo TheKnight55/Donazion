@@ -10,12 +10,18 @@ interface LoginEvent {
 interface LoginResponse {
     statusCode: number
     email?: string
-    token?: string;
+    password?: string
+    name? : string
     error?: string
 }
 
 interface EmailRow extends RowDataPacket {
     email: string
+}
+
+interface CenterRow extends RowDataPacket {
+    name: string
+    password: string
 }
 
 // specify credentials. Created OUTSIDE handler, so it can be reused 
@@ -31,17 +37,15 @@ export const handler = async (event: LoginEvent): Promise<any> => {
     // assume this will fail until proven that it will succeed.
     let response: LoginResponse  = { statusCode: 400 }
     // function that will Insert new ToDo list OR do nothing if already there
-    const validateDCExists = (email: string) => {
-        return new Promise<boolean>((resolve, reject) => {
-            // When creating a new list, it only inserts if not already there...
-            const selectQuery = "SELECT * from donazion.donation_center where email=?"
-            pool.query<EmailRow[]>(selectQuery, [email], (error, rows) => {
+    const findCenter = (email: string) => {
+        return new Promise<CenterRow | null>((resolve, reject) => {
+            const selectQuery = "SELECT name FROM donazion.donation_center WHERE email=?"
+            pool.query<CenterRow[]>(selectQuery, [email], (error, rows) => {
                 if (error) {
                     console.error("Database error: " + error.message)
                     reject(new Error("Database error: " + error.message))
-                }
-                else {
-                    resolve(rows && rows.length > 0)
+                } else {
+                    resolve(rows[0] ?? null)
                 }
             })
         })
@@ -81,14 +85,15 @@ export const handler = async (event: LoginEvent): Promise<any> => {
             if (!password) {
                 throw new Error("empty password in password field")
             }
-            const exists = await validateDCExists(email) // validate organization exists
+            const exists = await findCenter(email) // validate organization exists
             if (exists) {
                 console.log("Email exists!")
                 const existing_password = await getPassword(email) // and get all entries
                 if (password == existing_password) {
                     response.statusCode = 200 // success!
                     response.email = email
-                    response.token = password
+                    response.password = password
+                    response.name = exists.name        
                     console.log("Password matches!")
                     return response
                 }
