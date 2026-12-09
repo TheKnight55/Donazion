@@ -2,106 +2,72 @@
 import React from 'react'
 import instance from "../aws"
 import { useRouter } from 'next/navigation'
-import styles from "../page.module.css";
 
 
-export default function DonationCenters() {
+export default function DonationCenterDashboard() {
   const [centerName, setCenterName] = React.useState("")
-  const [removeName, setRemoveName] = React.useState("")
-  const [inventoryName, setInventoryName] = React.useState("")
   const [result, setResult] = React.useState("")
   const [redraw, setRedraw] = React.useState(0)
-
-  // list inventory state
-  const [items, setItems] = React.useState<any[]>([])
-  const [loadedName, setLoadedName] = React.useState("")     // the center the table below belongs to
-  const [page, setPage] = React.useState(0)
-  const [totalRows, setTotalRows] = React.useState(0)
-  const [totalItems, setTotalItems] = React.useState(0)
-  const [totalValue, setTotalValue] = React.useState(0)
-  const [inventoryLoaded, setInventoryLoaded] = React.useState(false)
-  const [inventoryMessage, setInventoryMessage] = React.useState("")
-  const pageSize = 10                                         // set to 2 to test paging with a small table
   const router = useRouter()
 
-  const registerCenter = () => {
-    const name = document.getElementById("centerName") as HTMLInputElement
+  // inventory (List Inventory)
+  const [items, setItems] = React.useState<any[]>([])
+  const [page, setPage] = React.useState(0)
+  const [totalRows, setTotalRows] = React.useState(0)
+  const [inventoryMessage, setInventoryMessage] = React.useState("")
+  const pageSize = 10
 
-    console.log("Registering:", name.value)
-    instance.post('/registerDonationCenter', {name: name.value}).then((response) => {
-      let status = response.data.statusCode
-      let resultComp = response.data.body
-      if (status == 200) {
-        setResult(resultComp)
-        console.log("status" + status)
-        console.log("CENTER REGISTERED")
-        setCenterName("")
+  // runs once when the page opens: find out which center is logged in, then load its inventory
+  React.useEffect(() => {
+    const n = new URLSearchParams(window.location.search).get("name")
+    if (!n) {
+      router.push('/login')          // nobody logged in
+      return
+    }
+    setCenterName(n)
+    loadInventory(n, 0)
+  }, [])
+
+  const registerCenter = () => {
+    instance.post('/registerDonationCenter', {name: centerName}).then((response) => {
+      if (response.data.statusCode == 200) {
+        setResult(centerName + " is now registered enjoy our services!")
       } else {
-        setResult("error:" + resultComp)
-        console.log(status)
-        console.log("error:" + resultComp)
-        console.log("CENTER NOT REGISTERED")
+        setResult(response.data.error)
       }
     }).catch(function (error) {
-      // this is a 500-type error, where there is no such API on the server side
       setResult(error.toString())
     })
     setRedraw(redraw+1)
   }
 
   const removeCenter = () => {
-    const name = document.getElementById("removeName") as HTMLInputElement
-
-    console.log("Removing:", name.value)
-    instance.post('/removeDonationCenter', {name: name.value}).then((response) => {
-      let status = response.data.statusCode
-      let resultComp = response.data.body
-      if (status == 200) {
-        setResult(resultComp)
-        console.log("status" + status)
-        console.log("CENTER REMOVED")
-        setRemoveName("")
+    instance.post('/removeDonationCenter', {name: centerName}).then((response) => {
+      if (response.data.statusCode == 200) {
+        setResult(centerName + " has been removed")
       } else {
-        setResult("error:" + resultComp)
-        console.log(status)
-        console.log("error:" + resultComp)
-        console.log("CENTER NOT REMOVED")
+        setResult("✗ " + response.data.error)
       }
     }).catch(function (error) {
-      // this is a 500-type error, where there is no such API on the server side
       setResult(error.toString())
     })
     setRedraw(redraw+1)
   }
 
-  // load one page of inventory for a center. p is the 0-based page number
   const loadInventory = (name: string, p: number) => {
-    if (name.trim() === "") {
-      setInventoryMessage("error: enter a donation center name")
-      return
-    }
-    console.log("Listing inventory:", name, "page", p)
-    instance.post('/listInventory', {name: name.trim(), page: p, pageSize: pageSize}).then((response) => {
-      let status = response.data.statusCode
-      if (status == 200) {
+    instance.post('/listInventory', {name: name, page: p, pageSize: pageSize}).then((response) => {
+      if (response.data.statusCode == 200) {
         setItems(response.data.items)
         setPage(response.data.page)
         setTotalRows(response.data.totalRows)
-        setTotalItems(response.data.totalItems)
-        setLoadedName(name.trim())
-        setInventoryLoaded(true)
         setInventoryMessage("")
-        console.log("INVENTORY LOADED")
       } else {
-        setInventoryLoaded(false)
-        setInventoryMessage("error: " + response.data.error)
-        console.log("error:" + response.data.error)
+        setInventoryMessage("✗ " + response.data.error)
       }
     }).catch(function (error) {
-      // this is a 500-type error, where there is no such API on the server side
-      setInventoryLoaded(false)
       setInventoryMessage(error.toString())
     })
+    setRedraw(redraw+1)
   }
 
   const lastPage = Math.max(0, Math.ceil(totalRows / pageSize) - 1)
@@ -109,47 +75,29 @@ export default function DonationCenters() {
   return (
     <div>
       <main>
-        <h1 className="title">Donation Centers</h1>
+        <h1 className="title">{centerName}</h1>
 
-        <h2>Register Donation Center</h2>
-        <h3>Name: </h3><input id="centerName" value={centerName} onChange={(e) => setCenterName(e.target.value)}></input>
         <button onClick={() => registerCenter()}>Register Donation Center</button>
-
-        <h2>Remove Donation Center</h2>
-        <h3>Name: </h3><input id="removeName" value={removeName} onChange={(e) => setRemoveName(e.target.value)}></input>
         <button onClick={() => removeCenter()}>Remove Donation Center</button>
-
         <p>{result}</p>
 
-        <h2>List Inventory</h2>
-        <h3>Name: </h3><input id="inventoryName" value={inventoryName} onChange={(e) => setInventoryName(e.target.value)}></input>
-        <button onClick={() => loadInventory(inventoryName, 0)}>List Inventory</button>
-
+        <h2>Inventory</h2>
         {inventoryMessage && <p>{inventoryMessage}</p>}
-
-        {inventoryLoaded && (
-          <div>
-            <h3>{loadedName}</h3>
-            <p>Total items: {totalItems}</p>
-            {items.length === 0 ? (
-              <p>No inventory items.</p>
-            ) : (
-              <ul>
-                {items.map((item, i) => (
-                  <li key={item.item_name + "-" + i}>
-                    {item.item_name} | Qty: {item.quantity} | Value: ${Number(item.market_value).toFixed(2)}
-                  </li>
-                ))}
-              </ul>
-            )}
-
-            <button onClick={() => loadInventory(loadedName, page - 1)} disabled={page === 0}>Previous</button>
-            <span> Page {page + 1} of {lastPage + 1} </span>
-            <button onClick={() => loadInventory(loadedName, page + 1)} disabled={page >= lastPage}>Next</button>
-          </div>
+        {items.length === 0 ? (
+          <p>No inventory items.</p>
+        ) : (
+          <ul>
+            {items.map((item, i) => (
+              <li key={item.item_name + "-" + i}>
+                {item.item_name} | Value: ${Number(item.market_value).toFixed(2)}
+              </li>
+            ))}
+          </ul>
         )}
-
-        <button onClick={() => router.push('/login')}>Back to Dashboard</button>
+        <button onClick={() => loadInventory(centerName, page - 1)} disabled={page === 0}>Previous</button>
+        <span> Page {page + 1} of {lastPage + 1} </span>
+        <button onClick={() => loadInventory(centerName, page + 1)} disabled={page >= lastPage}>Next</button>
+        
       </main>
     </div>
   );
