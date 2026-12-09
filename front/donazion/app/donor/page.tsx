@@ -23,10 +23,16 @@ interface Category {
 }
 
 export default function Home() {
+  const router = useRouter()
   const [result, setResult] = React.useState("")
   const [items, setItems] = React.useState<Item[]>([])
   const [showBox, setShowBox] = React.useState(false);
-  const router = useRouter()
+  const [boxSent, setBox] = React.useState(false);
+  const [categories, setCategories] = React.useState<Category[]>([]);
+  const [catItems, setCatIems] = React.useState<string[]>([]);
+  const [showCatItems, setShowCatItems] = React.useState(false);
+  const [categoryItem, setCategoryItem] = React.useState("");
+  React.useEffect(() => {getCategories();}, []);
 
   function list_item(i:Item) {
     return (

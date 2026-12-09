@@ -57,13 +57,13 @@ export const handler = async (event) => {
                 if (new_password) {
                     response.statusCode = 200; // success!
                     response.email = email;
-                    response.new_password = password;
+                    response.token = password;
                     console.log("Password changed!");
                 }
                 else {
                     response.statusCode = 400; // failure
                     response.email = email;
-                    response.new_password = password;
+                    response.token = password;
                     console.log("Passwords couldn't be changed");
                 }
             }

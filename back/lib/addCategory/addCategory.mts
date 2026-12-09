@@ -84,9 +84,6 @@ export const handler = async (event: CategoryEvent): Promise<any> => {
 
     try {
       const hash = await getPassword();
-      console.log("Token received:", event.token);
-      console.log("Database hash:", hash);
-      console.log("Match:", event.token === hash);
       if (event.token!=hash) {
         console.log("Token received:", event.token);
         console.log("Database hash:", hash);
@@ -99,11 +96,6 @@ export const handler = async (event: CategoryEvent): Promise<any> => {
       }
       if (name === "") {
         throw new Error("empty name in category field");
-      }
-      if (name === "retrieve") {
-        const names = await getCategories();
-        response.statusCode = 200;
-        response.names = names;
       } else {
         await appendCategory(name);
         const names = await getCategories();

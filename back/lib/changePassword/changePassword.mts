@@ -3,14 +3,14 @@ import mysql from 'mysql2';
 import type { RowDataPacket } from 'mysql2/promise'
 
 interface ChangePwdEvent {
-    email?: string;
-    new_password?: string;
+    email: string;
+    new_password: string;
 }
 
 interface ChangePwdResponse {
     statusCode: number;
     email?: string;
-    new_password?: string;
+    token?: string;
     error?: string;
 }
 
@@ -81,13 +81,13 @@ export const handler = async (event: ChangePwdEvent): Promise<any> => {
                 if (new_password) {
                     response.statusCode = 200; // success!
                     response.email = email;
-                    response.new_password = password;
+                    response.token = password;
                     console.log("Password changed!");
                 }
                 else {
                     response.statusCode = 400; // failure
                     response.email = email;
-                    response.new_password = password;
+                    response.token = password;
                     console.log("Passwords couldn't be changed");
                 }
             }
