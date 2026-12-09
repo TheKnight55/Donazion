@@ -1,5 +1,5 @@
 // Import the Lambda module
-import mysql from 'mysql2';
+import mysql, {} from 'mysql2';
 // specify credentials. Created OUTSIDE handler, so it can be reused 
 const pool = mysql.createPool({
     host: process.env.RDS_HOST,
@@ -12,64 +12,99 @@ export const handler = async (event) => {
     // assume this will fail until proven that it will succeed.
     let response = { statusCode: 400 };
     // function that will Insert new ToDo list OR do nothing if already there
-    const validateOrgExists = (email) => {
+    const validateDCExists = (don_center) => {
         return new Promise((resolve, reject) => {
             // When creating a new list, it only inserts if not already there...
-            const selectQuery = "SELECT * from donazion.organization_login where email=?";
-            pool.query(selectQuery, [email], (error, rows) => {
+            const selectQuery = "SELECT * from donazion.donation_center where name=?";
+            pool.query(selectQuery, [don_center], (error, rows) => {
                 if (error) {
                     reject(new Error("Database error: " + error.message));
                 }
                 else {
-                    resolve(rows && rows.length > 0);
+                    resolve(rows);
+                }
+            });
+        });
+    };
+    const exists = (dc_name, item_name) => {
+        return new Promise((resolve, reject) => {
+            const insertQuery = "SELECT * from donazion.inventory where donation_center_name=? and item_name=?";
+            pool.query(insertQuery, [dc_name, item_name], (error, rows) => {
+                if (error) {
+                    reject(new Error("Database error: " + error.message));
+                }
+                else {
+                    resolve(rows.length > 0);
                 }
             });
         });
     };
     // Note how this adds TYPES to the Promise (it will resolve to an array of string[])
-    const getPassword = (email) => {
-        return new Promise((resolve, reject) => {
-            const selectQuery = "SELECT password FROM donazion.organization_login where email=?";
-            pool.query(selectQuery, [email], (error, rows) => {
-                if (error) {
-                    reject(new Error("Database error: " + error.message));
+    const insertItems = async (don_center, items) => {
+        for (let i = 0; i < items.length; i++) {
+            try {
+                const entry_exists = await exists(don_center, items[i].name);
+                if (!entry_exists) {
+                    const insertQuery = "INSERT INTO donazion.inventory (donation_center_name, item_name, market_value) VALUES (?, ?, ?)";
+                    await new Promise((resolve, reject) => {
+                        pool.query(insertQuery, [don_center, items[i]?.name, items[i]?.marketPrice], (error, results) => {
+                            if (error) {
+                                reject(new Error("Database error: " + error.message));
+                            }
+                            else {
+                                resolve(results);
+                            }
+                        });
+                    });
                 }
-                else {
-                    if (rows.length > 0 && rows[0]?.password !== undefined) {
-                        resolve(rows[0]?.password ?? null);
-                    }
-                    else {
-                        resolve(null);
-                    }
-                }
-            });
-        });
+            }
+            catch (error) {
+                console.error(error);
+                throw error;
+            }
+        }
     };
+    let failed = 0;
+    for (let i = 0; i < event.items.length; i++) {
+        const currentItem = event.items[i];
+        try {
+            if (!currentItem.name || currentItem.name == "") {
+                throw new Error("empty item name");
+            }
+            if (currentItem.marketPrice <= 0) {
+                throw new Error("invalid price");
+            }
+        }
+        catch (error) {
+            console.error(error);
+            failed++;
+        }
+    }
     try {
-        const email = event.email;
-        if (email !== undefined) {
-            if (email === "") {
-                throw new Error("empty email in email field");
+        const dc_name = event.don_center;
+        if (dc_name !== undefined) {
+            if (dc_name === "") {
+                throw new Error("empty name in location field");
             }
-            const password = event.password;
-            if (password === undefined || password === "") {
-                throw new Error("empty password in password field");
+            const new_items = event.items;
+            if (new_items === undefined || new_items.length == 0) {
+                throw new Error("no items provided");
             }
-            const exists = await validateOrgExists(email); // validate organization exists
-            if (exists) {
-                console.log("Email exists!");
-                const existing_password = await getPassword(email); // and get all entries
-                if (password == existing_password) {
-                    response.statusCode = 200; // success!
-                    response.email = email;
-                    response.password = password;
-                    console.log("Password matches!");
+            const dc_exists = await validateDCExists(dc_name); // validate dc exists
+            if (dc_exists) {
+                console.log("DC exists!");
+                try {
+                    await insertItems(dc_name, new_items);
+                    if (failed == 0) {
+                        response.statusCode = 200;
+                    }
+                    else if (failed < event.items.length) {
+                        response.statusCode = 207;
+                    }
+                    console.log("Items successfully inserted!");
                 }
-                else {
-                    response.statusCode = 400; // failure
-                    response.email = email;
-                    response.password = password;
-                    console.log("Passwords don't match");
+                catch (error) {
+                    throw error;
                 }
             }
         }

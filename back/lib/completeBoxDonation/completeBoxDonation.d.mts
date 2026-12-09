@@ -1,7 +1,11 @@
-interface LoginEvent {
-    email?: string;
-    password?: string;
+interface Item {
+    name: string;
+    marketPrice: number;
 }
-export declare const handler: (event: LoginEvent) => Promise<any>;
+interface DonationEvent {
+    don_center?: string;
+    items?: Item[];
+}
+export declare const handler: (event: DonationEvent) => Promise<any>;
 export {};
 //# sourceMappingURL=completeBoxDonation.d.mts.map

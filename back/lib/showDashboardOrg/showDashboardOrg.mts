@@ -39,6 +39,10 @@ import type { RowDataPacket } from 'mysql2/promise'
  * }
  */
 
+interface EventPayload {
+  auth_token: string
+}
+
 interface ResponsePayload {
   statusCode: number
   categories?: Category[]
@@ -96,13 +100,11 @@ export const handler = async (event: any): Promise<any> => {
       `
 
       pool.query<CategoryRow[]>(selectQuery, [], (error, rows) => {
-
         if (error) {
           reject(new Error("Database error: " + error.message))
         } else {
           resolve(rows)
         }
-
       })
     })
   }
@@ -110,7 +112,6 @@ export const handler = async (event: any): Promise<any> => {
   try {
 
     const rows: CategoryRow[] = await getCategories()
-
     const categories: Category[] = []
 
     /**

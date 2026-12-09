@@ -3,8 +3,8 @@ import mysql from 'mysql2'
 import type { RowDataPacket } from 'mysql2/promise'
 
 interface LoginEvent {
-    email?: string
-    password?: string
+    email: string
+    password: string
 }
 
 interface LoginResponse {
