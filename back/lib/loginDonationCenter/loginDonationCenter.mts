@@ -13,7 +13,6 @@ interface LoginResponse {
     token?: string;
     error?: string
 }
-
 interface EmailRow extends RowDataPacket {
     email: string
 }
