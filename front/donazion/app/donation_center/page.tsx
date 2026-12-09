@@ -10,6 +10,17 @@ export default function DonationCenterDashboard() {
   const [redraw, setRedraw] = React.useState(0)
   const router = useRouter()
 
+  // dashboard (Show Dashboard): inventory totals + wishlist
+  const [totalItems, setTotalItems] = React.useState(0)
+  const [totalValue, setTotalValue] = React.useState(0)
+  const [wishItems, setWishItems] = React.useState<any[]>([])
+  const [dashboardMessage, setDashboardMessage] = React.useState("")
+
+  // add wishlist item
+  const [wishItem, setWishItem] = React.useState("")
+  const [wishValue, setWishValue] = React.useState("")
+  const [wishMessage, setWishMessage] = React.useState("")
+
   // inventory (List Inventory)
   const [items, setItems] = React.useState<any[]>([])
   const [page, setPage] = React.useState(0)
@@ -17,7 +28,7 @@ export default function DonationCenterDashboard() {
   const [inventoryMessage, setInventoryMessage] = React.useState("")
   const pageSize = 10
 
-  // runs once when the page opens: find out which center is logged in, then load its inventory
+  // runs once when the page opens: find out which center is logged in, then load its data
   React.useEffect(() => {
     const n = new URLSearchParams(window.location.search).get("name")
     if (!n) {
@@ -25,6 +36,7 @@ export default function DonationCenterDashboard() {
       return
     }
     setCenterName(n)
+    loadDashboard(n)
     loadInventory(n, 0)
   }, [])
 
@@ -54,6 +66,22 @@ export default function DonationCenterDashboard() {
     setRedraw(redraw+1)
   }
 
+  const loadDashboard = (name: string) => {
+    instance.post('/showDashboardDonoCenter', {name: name}).then((response) => {
+      if (response.data.statusCode == 200) {
+        setTotalItems(response.data.totalItems)
+        setTotalValue(response.data.totalValue)
+        setWishItems(response.data.wishlist)
+        setDashboardMessage("")
+      } else {
+        setDashboardMessage("✗ " + response.data.error)
+      }
+    }).catch(function (error) {
+      setDashboardMessage(error.toString())
+    })
+    setRedraw(redraw+1)
+  }
+
   const loadInventory = (name: string, p: number) => {
     instance.post('/listInventory', {name: name, page: p, pageSize: pageSize}).then((response) => {
       if (response.data.statusCode == 200) {
@@ -66,6 +94,26 @@ export default function DonationCenterDashboard() {
       }
     }).catch(function (error) {
       setInventoryMessage(error.toString())
+    })
+    setRedraw(redraw+1)
+  }
+
+  const addWishlistItem = () => {
+    instance.post('/addWishItem', {
+      name: centerName,
+      item: wishItem.trim(),
+      marketValue: wishValue.trim() === "" ? undefined : Number(wishValue)
+    }).then((response) => {
+      if (response.data.statusCode == 200) {
+        setWishMessage("✓ Added \"" + response.data.item + "\" to your wishlist")
+        setWishItem("")
+        setWishValue("")
+        loadDashboard(centerName)        // refresh the wishlist box from the database
+      } else {
+        setWishMessage("✗ " + response.data.error)
+      }
+    }).catch(function (error) {
+      setWishMessage(error.toString())
     })
     setRedraw(redraw+1)
   }
@@ -86,10 +134,29 @@ export default function DonationCenterDashboard() {
     <div>
       <main>
         <h1 className="title">{centerName}</h1>
+        {dashboardMessage && <p>{dashboardMessage}</p>}
+        <p>Total items: {totalItems} | Total value: ${totalValue.toFixed(2)}</p>
 
         <button onClick={() => registerCenter()}>Register Donation Center</button>
         <button onClick={() => removeCenter()}>Remove Donation Center</button>
         <p>{result}</p>
+
+        <h2>Wishlist Items</h2>
+        <div style={{ border: "1px solid black", maxHeight: "150px", overflowY: "auto", padding: "8px" }}>
+          {wishItems.length === 0 ? (
+            <p>Your wishlist is empty.</p>
+          ) : (
+            <ul>
+              {wishItems.map((w) => (
+                <li key={w.item_name}>{w.item_name} | ${Number(w.market_value).toFixed(2)}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <h3>Item: </h3><input value={wishItem} onChange={(e) => setWishItem(e.target.value)}></input>
+        <h3>Market value ($): </h3><input type="number" min="0" step="0.01" value={wishValue} onChange={(e) => setWishValue(e.target.value)}></input>
+        <button onClick={() => addWishlistItem()}>Add Wishlist Item</button>
+        <p>{wishMessage}</p>
 
         <h2>Inventory</h2>
         {inventoryMessage && <p>{inventoryMessage}</p>}

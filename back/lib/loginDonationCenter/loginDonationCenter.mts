@@ -10,6 +10,7 @@ interface LoginEvent {
 interface LoginResponse {
     statusCode: number
     email?: string
+    name?: string
     token?: string;
     error?: string
 }
@@ -91,6 +92,7 @@ export const handler = async (event: LoginEvent): Promise<any> => {
                     response.statusCode = 200 // success!
                     response.email = email
                     response.token = password
+                    response.name = exists.name        
                     console.log("Password matches!")
                     return response
                 }
