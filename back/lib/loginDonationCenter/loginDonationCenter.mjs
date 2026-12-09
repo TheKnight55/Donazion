@@ -63,6 +63,7 @@ export const handler = async (event) => {
                     response.statusCode = 200; // success!
                     response.email = email;
                     response.token = password;
+                    response.name = exists.name;
                     console.log("Password matches!");
                     return response;
                 }
