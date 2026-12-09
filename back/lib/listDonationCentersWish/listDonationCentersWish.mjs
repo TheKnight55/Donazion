@@ -1,5 +1,5 @@
 import mysql from 'mysql2';
-// specify credentials. Created OUTSIDE handler, so it can be reused
+// Specify credentials. Created OUTSIDE handler, so it can be reused.
 const pool = mysql.createPool({
     host: process.env.RDS_HOST,
     user: process.env.RDS_USER,
@@ -8,61 +8,98 @@ const pool = mysql.createPool({
     connectionLimit: 2,
 });
 export const handler = async (event) => {
-    let response = { statusCode: 400 };
-    const getDonationCenters = () => {
-        return new Promise((resolve, reject) => {
-            const selectQuery = `
-        SELECT
-          dc.name,
-          dc.email,
-          l.street,
-          l.city,
-          l.state,
-          l.zipcode,
-          l.latitude,
-          l.longitude
-
-        FROM donazion.donation_center dc
-
-        LEFT JOIN donazion.location l
-          ON dc.name = l.donation_center_name
-
-        LEFT JOIN donazion.wishlist w
-          ON dc.name = w.donation_center_name
-
-        WHERE dc.registered = 1
-          AND w.item_name IN (?)
-
-        ORDER BY dc.name
-      `;
-            pool.query(selectQuery, [event.items], (error, rows) => {
-                if (error) {
-                    reject(new Error("Database error: " + error.message));
-                }
-                else {
-                    let donationCenters = rows.map((row) => ({
-                        name: row.name,
-                        email: row.email,
-                        street: row.street,
-                        city: row.city,
-                        state: row.state,
-                        zipcode: row.zipcode,
-                        latitude: row.latitude,
-                        longitude: row.longitude
-                    }));
-                    resolve(donationCenters || []);
-                }
-            });
-        });
-    };
     try {
-        const donationCenters = await getDonationCenters();
-        response.statusCode = 200;
-        response.donationCenters = donationCenters;
+        // Get the request data.
+        // Supports both direct event data and API Gateway body data.
+        if (typeof event.body === "string") {
+            event = JSON.parse(event.body);
+        }
+        /*
+         * REQUEST 1:
+         * Page initially loads.
+         * Return all available wishlist item names.
+         */
+        if (event.items === undefined) {
+            const selectQuery = `
+                SELECT DISTINCT w.item_name
+
+                FROM donazion.wishlist w
+
+                INNER JOIN donazion.donation_center dc
+                    ON w.donation_center_name = dc.name
+
+                WHERE dc.registered = 1
+
+                ORDER BY w.item_name
+            `;
+            const [rows] = await pool.promise().query(selectQuery);
+            const items = rows.map((row) => row.item_name);
+            return {
+                statusCode: 200,
+                items: items
+            };
+        }
+        /*
+         * REQUEST 2:
+         * Donor selected wishlist items and clicked Search.
+         * Validate the selected items before querying.
+         */
+        if (!Array.isArray(event.items) ||
+            event.items.length === 0 ||
+            !event.items.every((item) => typeof item === "string" && item.trim().length > 0)) {
+            return {
+                statusCode: 400,
+                error: "Please select at least one valid wishlist item."
+            };
+        }
+        const selectQuery = `
+            SELECT DISTINCT
+                dc.name,
+                dc.email,
+                l.street,
+                l.city,
+                l.state,
+                l.zipcode,
+                l.latitude,
+                l.longitude
+
+            FROM donazion.donation_center dc
+
+            LEFT JOIN donazion.location l
+                ON dc.name = l.donation_center_name
+
+            INNER JOIN donazion.wishlist w
+                ON dc.name = w.donation_center_name
+
+            WHERE dc.registered = 1
+                AND w.item_name IN (?)
+
+            ORDER BY dc.name
+        `;
+        const [rows] = await pool.promise().query(selectQuery, [event.items]);
+        const donationCenters = rows.map((row) => ({
+            name: row.name,
+            email: row.email,
+            street: row.street,
+            city: row.city,
+            state: row.state,
+            zipcode: row.zipcode,
+            latitude: row.latitude,
+            longitude: row.longitude
+        }));
+        return {
+            statusCode: 200,
+            donationCenters: donationCenters
+        };
     }
     catch (error) {
-        response.error = `error: ${JSON.stringify(event)}`;
+        console.error("Database error:", error);
+        return {
+            statusCode: 500,
+            error: error instanceof Error
+                ? error.message
+                : String(error)
+        };
     }
-    return response;
 };
 //# sourceMappingURL=listDonationCentersWish.mjs.map
