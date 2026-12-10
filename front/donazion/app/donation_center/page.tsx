@@ -118,6 +118,20 @@ export default function DonationCenterDashboard() {
     setRedraw(redraw+1)
   }
 
+  const removeWishlistItem = (item: string) => {
+    instance.post('/removeWishItem', {name: centerName, item: item}).then((response) => {
+      if (response.data.statusCode == 200) {
+        setWishMessage("✓ Removed \"" + response.data.item + "\" from your wishlist")
+        loadDashboard(centerName)        // refresh the wishlist box from the database
+      } else {
+        setWishMessage("✗ " + response.data.error)
+      }
+    }).catch(function (error) {
+      setWishMessage(error.toString())
+    })
+    setRedraw(redraw+1)
+  }
+
   function simpleHash(str: string) {
     let hash = 0;
     for (let i = 0; i < str.length; i++) {
@@ -148,7 +162,9 @@ export default function DonationCenterDashboard() {
           ) : (
             <ul>
               {wishItems.map((w) => (
-                <li key={w.item_name}>{w.item_name} | ${Number(w.market_value).toFixed(2)}</li>
+                <li key={w.item_name}>{w.item_name} | ${Number(w.market_value).toFixed(2)}
+                <button onClick={() => removeWishlistItem(w.item_name)}>Remove</button>
+                </li>
               ))}
             </ul>
           )}
