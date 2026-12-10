@@ -286,6 +286,78 @@ export default function OrganizationDashboard() {
         })
         setRedraw(redraw+1)
     }
+
+    // If one item is wrong, the whole function will fail
+    function bulkUploadCatItems(category:string, items:DashboardItem[]) {
+        interface catItem {
+            category: string,
+            name: string,
+            min_price: number,
+            max_price: number
+        }
+
+        let catItems:catItem[] = []
+
+        for (let i = 0; i < items.length; i++) {
+            const name:string = items[i].name
+            const minPrice:number = items[i].minPrice
+            const maxPrice:number = items[i].maxPrice
+            const testMinPrice:any = items[i].minPrice
+            const testMaxPrice:any = items[i].maxPrice
+
+            if (testMinPrice == null || testMinPrice == "") {
+                setResult("error: minimum price for item " + i + " is empty")
+                console.log("error: minimum price for item " + i + " is empty")
+                return
+            }
+
+            if (testMaxPrice == null || testMaxPrice == "") {
+                setResult("error: maximum price for item " + i + " is empty")
+                console.log("error: maximum price for item " + i + " is empty")
+                return
+            }
+
+            if (!category) {
+                setResult("error: category for item " + i + " is empty")
+                console.log("error: category for item " + i + " is empty")
+                return
+            } else if (!(items[i].name)) {
+                setResult("error: item name for " + i + " is empty")
+                console.log("error: item name for " + i + " is empty")
+                return
+            } else if (!Number.isFinite(Number(minPrice)) || !Number.isFinite(Number(maxPrice))) {
+                setResult("error: give price for item " + i + " is not a number")
+                console.log("error: give price for item " + i + " is not a number")
+                return
+            }
+            let item:catItem = {category: category, name:name, min_price: minPrice, max_price: maxPrice}
+            catItems.push(item)
+        }
+        if (catItems.length == 0) {
+            setResult("error: list of items is empty")
+            console.log("error: list of items is empty")
+            return
+        }
+        instance.post('/uploadCategoryItems', {categoryItems: catItems}).then((response) => {
+            let status = response.data.statusCode
+            loadDashboard()
+            if (status == 200) {
+                setResult("All cat item(s) uploaded successfully")
+                console.log("All cat item(s) uploaded successfully")
+            } else if (status == 207) {
+                setResult("One or more cat items failed")
+                console.log("One or more cat items failed")
+            } else {
+                setResult("All cat item(s) failed")
+                console.log("All cat item(s) failed")
+            }
+        }).catch(function (error) {
+            // this is a 500-type error, where there is no such API on the server side
+            setResult(error)
+        })
+        setRedraw(redraw+1)
+    }
+
     return (
         <main>
             <header className="org-header">
