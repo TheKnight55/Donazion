@@ -13,14 +13,16 @@ export default function DonationCentersMap() {
     const router = useRouter()
 
     return (
-        <div>
-            <h2>Donation Center Map</h2>
+        <main>
+            <div>
+                <h2>Donation Center Map</h2>
 
-            <button onClick={() => router.push('/donor')}>
-                Return to Donor Dashboard
-            </button>
+                <button onClick={() => router.push('/donor')}>
+                    Return to Donor Dashboard
+                </button>
 
-            <Map />
-        </div>
+                <Map />
+            </div>
+        </main>    
     )
 }

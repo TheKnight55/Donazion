@@ -192,7 +192,7 @@ export default function Home() {
           <div className='container'>
             <button onClick={() =>router.push("/donor/donation-centers-list")}>Find by List</button>
             <button onClick={() =>router.push("/donor/donation-centers-wishlist")}>Find by Wishlist</button>
-            <button>Find by Map</button>
+            <button onClick={() =>router.push("/donor/donation-centers-map")}>Find by Map</button>
           </div>
         </div>
         <div className='right'>
