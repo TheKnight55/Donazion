@@ -79,6 +79,7 @@ export class BackStack extends cdk.Stack {
     const addWishItemResource = todoResource.addResource('addWishItem')
     const removeWishItemResource = todoResource.addResource('removeWishItem')
     const completeDonationResource = todoResource.addResource('completeBoxDonation')
+    const mapDonationCentersResource = todoResource.addResource('mapDonationCenters')
 
     const integration_parameters = { 
        proxy: false,
@@ -538,5 +539,27 @@ export class BackStack extends cdk.Stack {
     response_parameters
   )
 
+  const mapDonationCenters_fn = new lambdaNodejs.NodejsFunction(this, 'mapDonationCenters', {
+    runtime: lambda.Runtime.NODEJS_22_X,
+    handler: 'mapDonationCenters.handler',
+    code: lambda.Code.fromAsset(path.join(__dirname, 'mapDonationCenters')),
+    vpc: vpc,
+    environment: {
+      RDS_USER: rdsUser,
+      RDS_PASSWORD: rdsPassword,
+      RDS_DATABASE: rdsDatabase,
+      RDS_HOST: rdsHost,
+    },
+    securityGroups: [securityGroup],
+    timeout: Duration.seconds(3),
+  })
+
+  mapDonationCentersResource.addMethod(
+    'POST',
+    new apigw.LambdaIntegration(mapDonationCenters_fn, integration_parameters),
+    response_parameters
+  )
+
+  
   }
 }
