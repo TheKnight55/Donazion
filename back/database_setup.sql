@@ -86,10 +86,10 @@ create table inventory (
 );
 
 -- Test values
-insert into organization_login values ('login@donazion.com', 'peak');
-insert into donation_center (name, email, password) values ('Worcester Food Pantry', 'food.pantry@gmail.com', 'password123');
-insert into donation_center (name, email, password) values ('Worcester Clothes Drop', 'clothes.drop@gmail.com', 'password123');
-insert into donation_center (name, email, password) values ('Worcester ScrapYard', 'scrap.yard@gmail.com', 'password123');
+insert into organization_login values ('login@donazion.com', '21ntr');
+insert into donation_center (name, email, password) values ('Worcester Food Pantry', 'food.pantry@gmail.com', 'n7qt9z');
+insert into donation_center (name, email, password) values ('Worcester Clothes Drop', 'clothes.drop@gmail.com', 'n7qt9z');
+insert into donation_center (name, email, password) values ('Worcester ScrapYard', 'scrap.yard@gmail.com', 'n7qt9z');
 insert into location values ('Worcester Food Pantry', '100 Institute Rd.', 'Worcester', 'MA', '01609', '42.2767', '-71.8080');
 insert into inventory (donation_center_name, item_name, market_value) values ('Worcester Food Pantry', 'Air Conditioner', '300');
 insert into inventory (donation_center_name, item_name, market_value) values ('Worcester Food Pantry', 'Beans', '5');

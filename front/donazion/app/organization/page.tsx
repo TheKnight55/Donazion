@@ -200,6 +200,7 @@ export default function OrganizationDashboard() {
     }
 
     function removeCatItem(category:string, item:DashboardItem) {
+        if (!confirm('Remove "' + item.name + '" from ' + category + '?')) return
         instance.post('/removeCategoryItem', {category:category, name:item.name}).then((response) => {
             let status = response.data.statusCode
             loadDashboard()
