@@ -62,13 +62,13 @@ export const handler = async (event) => {
                 if (password == existing_password) {
                     response.statusCode = 200; // success!
                     response.email = email;
-                    response.password = password;
+                    response.token = password;
                     console.log("Password matches!");
                 }
                 else {
                     response.statusCode = 400; // failure
                     response.email = email;
-                    response.password = password;
+                    response.token = password;
                     console.log("Passwords don't match");
                 }
             }

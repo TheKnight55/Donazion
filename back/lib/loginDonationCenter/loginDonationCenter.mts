@@ -3,18 +3,17 @@ import mysql from 'mysql2'
 import type { RowDataPacket } from 'mysql2/promise'
 
 interface LoginEvent {
-    email?: string
-    password?: string
+    email: string
+    password: string
 }
 
 interface LoginResponse {
     statusCode: number
     email?: string
-    password?: string
-    name? : string
+    name?: string
+    token?: string;
     error?: string
 }
-
 interface EmailRow extends RowDataPacket {
     email: string
 }
@@ -92,7 +91,7 @@ export const handler = async (event: LoginEvent): Promise<any> => {
                 if (password == existing_password) {
                     response.statusCode = 200 // success!
                     response.email = email
-                    response.password = password
+                    response.token = password
                     response.name = exists.name        
                     console.log("Password matches!")
                     return response

@@ -4,6 +4,7 @@ import type { RowDataPacket } from 'mysql2/promise'
 
 interface CategoryEvent {
     name?: string;
+    token: string;
 }
 
 interface CategoryResponse {
@@ -58,25 +59,50 @@ export const handler = async (event: CategoryEvent): Promise<any> => {
       })
     }
 
+    interface PasswordRow extends RowDataPacket {
+        password: string;
+    }
+
+    const getPassword = () => {
+        return new Promise<string | null>((resolve, reject) => {
+            const selectQuery = "SELECT password FROM donazion.organization_login";
+            pool.query<PasswordRow[]>(selectQuery, [], (error, rows) => {
+                if (error) {
+                    reject(new Error("Database error: " + error.message));
+                }
+                else {
+                    if (rows.length > 0 && rows[0]?.password !== undefined) {
+                        resolve(rows[0]?.password ?? null);
+                    }
+                    else {
+                        resolve(null);
+                    }
+                }
+            });
+        });
+    };
+
     try {
-        const name = event.name;
-        if (name === undefined) {
-          throw new Error("missing name field");
-        }
-        if (name === "") {
-          throw new Error("empty name in category field");
-        }
-        if (name === "retrieve") {
-          const names = await getCategories();
-          response.statusCode = 200;
-          response.names = names;
-        } else {
-          await appendCategory(name);
-          const names = await getCategories();
-          response.statusCode = 200;
-          console.log("Added " + name + " to categories");
-          response.names = names;
-        }
+      const hash = await getPassword();
+      if (event.token!=hash) {
+        console.log("Token received:", event.token);
+        console.log("Database hash:", hash);
+        console.log("Match:", event.token === hash);
+        throw new Error("Invalid authentication token");
+      }
+      const name = event.name;
+      if (name === undefined) {
+        throw new Error("missing name field");
+      }
+      if (name === "") {
+        throw new Error("empty name in category field");
+      } else {
+        await appendCategory(name);
+        const names = await getCategories();
+        response.statusCode = 200;
+        console.log("Added " + name + " to categories");
+        response.names = names;
+      }
     }
     catch (error) {
         console.error(error);
