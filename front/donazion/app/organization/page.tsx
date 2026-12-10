@@ -130,6 +130,94 @@ export default function OrganizationDashboard() {
         return (hash >>> 0).toString(36);
     }
 
+    function editCatItem(category: string, item: DashboardItem) {
+        // Asks for the new variables of the item
+        let newName = prompt("New item name?", item.name)
+        if (newName == null) return // Means the user hit cancel, so the function is completely cancelled
+        if (newName.trim() == "") newName = item.name // Means the user hit ok, but no input was given
+        // In that case, I decided to make the old value equal to the new value
+        let tNewMin = prompt("Minimum price?", String(item.minPrice))
+        if (tNewMin == null) return // Not an error, the user just changed their mind
+        if (!Number.isFinite(Number(tNewMin))) { // For numbers, it also checks if the given input is a valid number
+            setResult("error: new minimum number must be a number")
+            // Btw, I tried console.log(result), but sometimes it gives the previous result 
+            // rather than the current result, which gives the wrong message
+            console.log("error: new minimum number must be a number")
+            return
+        }
+        if (tNewMin.trim() == "") tNewMin = String(item.minPrice)
+        let tNewMax = prompt("Maximum price?", String(item.maxPrice))
+        if (tNewMax == null) return
+        if (!Number.isFinite(Number(tNewMax))) { // For numbers, it also checks if the given input is a valid number
+            setResult("error: new maximum number must be a number")
+            console.log("error: new maximum number must be a number")
+            return
+        }
+        if (tNewMax.trim() == "") tNewMax = String(item.maxPrice)
+        const newMin:number = Number(tNewMin) // Since both number inputs were already checked, this should be safe
+        const newMax:number = Number(tNewMax)
+        
+        if (newMin < 0 || newMax < 0) { // Checks if both of the new prices are at least greater than zero
+            setResult("error: new prices must be 0 or greater")
+            console.log("error: new prices must be 0 or greater")
+            return
+        }
+
+        if (newMin > newMax) { // Checks if the min price is greater than the max price
+            setResult("error: maximum price must be greater than or equal to minimum price")
+            console.log("error: maximum price must be greater than or equal to minimum price")
+            return
+        }
+
+        if (newName === item.name && newMin === item.minPrice && newMax === item.maxPrice) { // No changes need to be made, function cancels
+            console.log("no changes were given, function cancelled")
+            return
+        }
+
+        console.log("Will now post")
+        
+        instance.post('/editCategoryItem', {
+            category: category,
+            oldName: item.name,
+            newName: newName,
+            new_min_price: newMin,
+            new_max_price: newMax
+        }).then((response) => {
+            let status = response.data.statusCode
+            loadDashboard()
+            if (status === 200) {
+                setResult("Category item updated successfully")
+                console.log("Category item updated successfully")
+            } else {
+                setResult("error: " + response.data.error)
+                console.log("error: " + response.data.error)
+            }
+        }).catch(function (error) {
+            // this is a 500-type error, where there is no such API on the server side
+            setResult(error)
+        })
+        setRedraw(redraw+1)
+    }
+
+    function removeCatItem(category:string, item:DashboardItem) {
+        if (!confirm('Remove "' + item.name + '" from ' + category + '?')) return
+        instance.post('/removeCategoryItem', {category:category, name:item.name}).then((response) => {
+            let status = response.data.statusCode
+            loadDashboard()
+            if (status === 200) {
+                setResult("Category item removed successfully")
+                console.log("Category item removed successfully")
+            } else {
+                setResult("error: " + response.data.error)
+                console.log("error: " + response.data.error)
+            }
+        }).catch(function (error) {
+            // this is a 500-type error, where there is no such API on the server side
+            setResult(error)
+        })
+        setRedraw(redraw+1)
+    }
+
     function list_category(c:DashboardCategory) {
         return (
           <li key={c.name} className={styles.clerks}>
@@ -140,6 +228,8 @@ export default function OrganizationDashboard() {
                   {(c.items).map(i => (
                       <li key={i.name}>
                           {i.name}: ${i.minPrice.toFixed(2)} to ${i.maxPrice.toFixed(2)}
+                          <button onClick={() => editCatItem(c.name, i)}>Edit</button>
+                          <button onClick={() => removeCatItem(c.name, i)}>Remove</button>
                       </li>
                   ))}
               </ul>
@@ -160,8 +250,11 @@ export default function OrganizationDashboard() {
         let loop:boolean = true;
         while (loop) {
             const name = prompt("Item name?")
+            if (!name || name.trim() === "") break
             const min = prompt("Minimum price?")
+            if (min == null || min.trim() == "") break
             const max = prompt("Maximum price?")
+            if (max == null || max.trim() == "") break
             const addAnother = prompt("Add another item? (y/n)")
             if (!addAnother || addAnother[0].toLowerCase() != "y") { // If the first character of the input is y, it accepts
                 loop = false // breaks the loop
@@ -174,9 +267,9 @@ export default function OrganizationDashboard() {
         instance.post('/uploadCategoryItems', {categoryItems: catItems}).then((response) => {
             let status = response.data.statusCode
             if (status == 200) {
-                setResult("Items added")
+                setResult("Item(s) added")
                 console.log("status: "+status)
-                console.log("Cat items added correctly")
+                console.log("Cat item(s) added correctly")
             } else if (status == 207) {
                 setResult("Some items failed: " + JSON.stringify(response.data.error))
                 console.log("status: " + status)
@@ -184,7 +277,7 @@ export default function OrganizationDashboard() {
             } else {
                 setResult("error: " + JSON.stringify(response.data.error))
                 console.log(status)
-                console.log("All cat items failed")
+                console.log("cat item(s) failed")
             }
             loadDashboard()
         }).catch(function (error) {
