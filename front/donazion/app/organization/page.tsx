@@ -25,6 +25,7 @@ export default function OrganizationDashboard() {
     const router = useRouter()
     const [categories, setCategories] = React.useState<DashboardCategory[]>([]);
     const [changePwd, setChangePwd] = React.useState(0)
+    const [items, setItems] = React.useState<DashboardItem[]>([])
     const loadDashboard = () => {
         instance.post('/showDashboardOrg', {})
             .then((response) => {
@@ -39,6 +40,39 @@ export default function OrganizationDashboard() {
     React.useEffect(() => {
         loadDashboard()
     }, []);
+
+    const readCSV = (file: File) => {
+    const reader = new FileReader();
+
+    reader.onload = (event) => {
+        const csvText = event.target?.result as string;
+        const records = parseCSV(csvText);
+        // First row contains column names
+        const headers = records[0];
+        const nameIndex = headers.indexOf("name");
+        const minIndex = headers.indexOf("minPrice");
+        const maxIndex = headers.indexOf("maxPrice");
+        if (nameIndex === -1 || minIndex === -1 || maxIndex === -1) {
+            setResult("Invalid CSV headers");
+            return;
+        }
+        const catItems: DashboardItem[] = records.slice(1).map(row => ({
+            name: row[nameIndex],
+            minPrice: Number(row[minIndex]),
+            maxPrice: Number(row[maxIndex])
+        }));
+        setItems(catItems);
+        console.log(catItems);
+    };
+    reader.readAsText(file);
+};
+
+    const parseCSV = (csvText: string): string[][] => {
+        return csvText
+            .trim()
+            .split(/\r?\n/)
+            .map(row => row.split(",").map(value => value.trim()));
+    };
 
     const changePassword = () => {
         const email = document.getElementById("old_user") as HTMLInputElement
@@ -220,7 +254,8 @@ export default function OrganizationDashboard() {
 
     function list_category(c:DashboardCategory) {
         return (
-          <li key={c.name} className={styles.clerks}>
+        <div key={c.name}>
+            <li className={styles.clerks}>
               <h3>{c.name}</h3>
               <button onClick={() => add_catItems(c.name)}>Add category item</button>
               <button onClick={() => removeCategory(c.name)}>Remove Category</button>
@@ -233,8 +268,16 @@ export default function OrganizationDashboard() {
                       </li>
                   ))}
               </ul>
-              <br></br>
-          </li>
+              <input type="file" accept=".csv" onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) {readCSV(file);}}}></input>
+                <button 
+                onClick={() => bulkUploadCatItems(c.name, items) }
+                >Bulk Upload Items</button>
+            </li>
+          <br></br>
+        </div>
+          
         )
     }
 
@@ -350,7 +393,44 @@ export default function OrganizationDashboard() {
             } else {
                 setResult("All cat item(s) failed")
                 console.log("All cat item(s) failed")
+
             }
+        })
+    }
+    const upload_catItems = (category: string) => {
+        let loop:boolean = true;
+        while (loop) {
+            const name = prompt("Item name?")
+            if (!name || name.trim() === "") break
+            const min = prompt("Minimum price?")
+            if (min == null || min.trim() == "") break
+            const max = prompt("Maximum price?")
+            if (max == null || max.trim() == "") break
+            const addAnother = prompt("Add another item? (y/n)")
+            if (!addAnother || addAnother[0].toLowerCase() != "y") { // If the first character of the input is y, it accepts
+                loop = false // breaks the loop
+            }
+            // If any of the values are empty, it doesn't even push it to the list
+            if (!name || min == null || max == null || Number.isNaN(Number(min)) || Number.isNaN(Number(max))) continue
+            items.push({name: name, minPrice: Number(min), maxPrice: Number(max)})
+        }
+        if (items.length == 0) return // If the list is completely empty, it doesn't even do the post
+        instance.post('/bulkUploadItems', {category: category, categoryItems: items}).then((response) => {
+            let status = response.data.statusCode
+            if (status == 200) {
+                setResult("Item(s) added")
+                console.log("status: "+status)
+                console.log("Cat item(s) added correctly")
+            } else if (status == 207) {
+                setResult("Some items failed: " + JSON.stringify(response.data.error))
+                console.log("status: " + status)
+                console.log("One or more cat items failed")
+            } else {
+                setResult("error: " + JSON.stringify(response.data.error))
+                console.log(status)
+                console.log("cat item(s) failed")
+            }
+            loadDashboard()
         }).catch(function (error) {
             // this is a 500-type error, where there is no such API on the server side
             setResult(error)
@@ -398,6 +478,7 @@ export default function OrganizationDashboard() {
                 </div>
                 <section className="categories">
                     <h2>Categories</h2>
+                    <h3 className='error'>{result}</h3>
                     {
                         categories.map(c => 
                             list_category(c) 

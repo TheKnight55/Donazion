@@ -84,3 +84,9 @@ li{
     font-size: 18px;
     font-weight: bold;
 }
+
+.error {
+    font-size: 20px;
+    color: rgb(145, 10, 10);
+    font-weight: bold;
+}
