@@ -138,7 +138,6 @@ export default function DonationCenterDashboard() {
       <main>
         <h1 className="title">{centerName}</h1>
         {dashboardMessage && <p>{dashboardMessage}</p>}
-        <p>Total items: {totalItems} | Total value: ${totalValue.toFixed(2)}</p>
         <button onClick={() => removeCenter()}>Remove Donation Center</button>
         <p>{result}</p>
 
@@ -163,6 +162,7 @@ export default function DonationCenterDashboard() {
 
         <h2>Inventory</h2>
         {inventoryMessage && <p>{inventoryMessage}</p>}
+        <p>Total items: {totalItems} | Total value: ${totalValue.toFixed(2)}</p>
         {items.length === 0 ? (
           <p>No inventory items.</p>
         ) : (
