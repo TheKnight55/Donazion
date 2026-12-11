@@ -58,9 +58,14 @@ Our use cases:
 
 11. Change password
 
-12. Remove Category Item
+12. Remove Category Item	     | - Snyder
+    To test, go to the "Organization" page and click the "Remove" button on a category item.
 
-13. Edit Category Item
+13. Edit Category Item	         | - Snyder
+    To test, go to the "Organization" page and click the "Edit" button on a category item.
+    You will then be prompted to give all the necessary information for the edit, the only thing that cannot be edited is the category. If the cancel button is clicked, the operation will not work. 
+    But if the input field is left blank and the user presses OK, that field will be replaced with that current item's field. 
+    For example, if the user left the name blank when prompted and hit ok, the front will save it as the item's current name.
 
 14. Show DC Dashboard
 
