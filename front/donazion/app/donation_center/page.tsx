@@ -32,7 +32,7 @@ export default function DonationCenterDashboard() {
   React.useEffect(() => {
     const n = new URLSearchParams(window.location.search).get("name")
     if (!n) {
-      router.push('/app')          // nobody logged in
+      router.push('/')          // nobody logged in
       return
     }
     setCenterName(n)
@@ -111,7 +111,7 @@ export default function DonationCenterDashboard() {
       if (response.data.statusCode == 200) {
         setWishMessage("✓ Removed \"" + response.data.item + "\" from your wishlist")
         loadDashboard(centerName)  
-        router.push('/app')    // refresh the wishlist box from the database
+        router.push('/')    // refresh the wishlist box from the database
       } else {
         setWishMessage("✗ " + response.data.error)
       }
