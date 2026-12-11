@@ -86,6 +86,61 @@ export default function Home() {
     }
     setRedraw(redraw+1)
   }
+
+  const registerCenter = () => {
+    const name = document.getElementById("dc_name") as HTMLInputElement
+    const email = document.getElementById("dc_email") as HTMLInputElement
+    const password = document.getElementById("dc_pwd") as HTMLInputElement
+    const password2 = document.getElementById("dc_pwd2") as HTMLInputElement
+    const street = document.getElementById("dc_street") as HTMLInputElement
+    const city = document.getElementById("dc_city") as HTMLInputElement
+    const state = document.getElementById("dc_state") as HTMLInputElement
+    const zipcode = document.getElementById("dc_zipcode") as HTMLInputElement
+    const latitude = document.getElementById("dc_latitude") as HTMLInputElement
+    const longitude = document.getElementById("dc_longitude") as HTMLInputElement
+
+    if (password.value == password2.value) {
+      // hashed the same way as login, so the new center can log in
+      const hashedPwd = simpleHash(password.value)
+      let endpoint = "/registerDonationCenter"
+      instance.post(endpoint, {
+        name: name.value.trim(),
+        email: email.value.trim(),
+        password: hashedPwd,
+        street: street.value.trim(),
+        city: city.value.trim(),
+        state: state.value.trim(),
+        zipcode: zipcode.value.trim(),
+        latitude: latitude.value.trim(),
+        longitude: longitude.value.trim()
+      }).then((response) => {
+        let status = response.data.statusCode
+        if (status == 200) {
+          setResult(response.data.name + " is registered. You can now log in.")
+          // clear the boxes
+          name.value = ""
+          email.value = ""
+          password.value = ""
+          password2.value = ""
+          street.value = ""
+          city.value = ""
+          state.value = ""
+          zipcode.value = ""
+          latitude.value = ""
+          longitude.value = ""
+        } else {
+          setResult(response.data.error)
+          console.log(status)
+        }
+      }).catch(function (error) {
+        // this is a 500-type error, where there is no such API on the server side
+        setResult(error.toString())
+      })
+    } else {
+      setResult("✗ Passwords don't match")
+    }
+    setRedraw(redraw+1)
+  }
   
   function simpleHash(str: string) {
     let hash = 0;
@@ -126,6 +181,38 @@ export default function Home() {
                 <h2>Confirm Password:</h2>
                 <input id="new_pwd2" type="password"></input>
                 <button onClick={() => changePassword()}>Change Password</button>
+              </div>
+            )}
+
+        {selected === "Donation center" && (
+              <div>
+                <h1>Register a Donation Center</h1>
+                <h2>Name:</h2>
+                <input id="dc_name"></input>
+                <h2>Email:</h2>
+                <input id="dc_email"></input>
+                <h2>Password:</h2>
+                <input id="dc_pwd" type="password"></input>
+                <h2>Confirm Password:</h2>
+                <input id="dc_pwd2" type="password"></input>
+                <br />
+                <h2>Street:</h2>
+                <input id="dc_street"></input>
+                <h2>City:</h2>
+                <input id="dc_city"></input>
+                <h2>State:</h2>
+                <input id="dc_state"></input>
+                <h2>Zip Code:</h2>
+                <input id="dc_zipcode"></input>
+                <h2>Latitude:</h2>
+                <input id="dc_latitude"></input>
+                <h2>Longitude:</h2>
+                <input id="dc_longitude"></input>
+
+                <br />
+
+                <button onClick={() => registerCenter()}>Register</button>
+                <p>{result}</p>
               </div>
             )}
 

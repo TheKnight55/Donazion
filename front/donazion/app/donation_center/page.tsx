@@ -32,7 +32,7 @@ export default function DonationCenterDashboard() {
   React.useEffect(() => {
     const n = new URLSearchParams(window.location.search).get("name")
     if (!n) {
-      router.push('/login')          // nobody logged in
+      router.push('/app')          // nobody logged in
       return
     }
     setCenterName(n)
@@ -40,19 +40,7 @@ export default function DonationCenterDashboard() {
     loadInventory(n, 0)
   }, [])
 
-  const registerCenter = () => {
-    instance.post('/registerDonationCenter', {name: centerName}).then((response) => {
-      if (response.data.statusCode == 200) {
-        setResult(centerName + " is now registered enjoy our services!")
-      } else {
-        setResult(response.data.error)
-      }
-    }).catch(function (error) {
-      setResult(error.toString())
-    })
-    setRedraw(redraw+1)
-  }
-
+  
   const removeCenter = () => {
     instance.post('/removeDonationCenter', {name: centerName}).then((response) => {
       if (response.data.statusCode == 200) {
@@ -122,7 +110,8 @@ export default function DonationCenterDashboard() {
     instance.post('/removeWishItem', {name: centerName, item: item}).then((response) => {
       if (response.data.statusCode == 200) {
         setWishMessage("✓ Removed \"" + response.data.item + "\" from your wishlist")
-        loadDashboard(centerName)        // refresh the wishlist box from the database
+        loadDashboard(centerName)  
+        router.push('/app')    // refresh the wishlist box from the database
       } else {
         setWishMessage("✗ " + response.data.error)
       }
@@ -150,8 +139,6 @@ export default function DonationCenterDashboard() {
         <h1 className="title">{centerName}</h1>
         {dashboardMessage && <p>{dashboardMessage}</p>}
         <p>Total items: {totalItems} | Total value: ${totalValue.toFixed(2)}</p>
-
-        <button onClick={() => registerCenter()}>Register Donation Center</button>
         <button onClick={() => removeCenter()}>Remove Donation Center</button>
         <p>{result}</p>
 
