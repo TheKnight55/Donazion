@@ -464,9 +464,6 @@ export default function OrganizationDashboard() {
                         </div>
                     )}
                     <br></br>
-                    <button onClick={() => router.push("/organization/donation-centers")}>
-                        List Donation Centers
-                    </button>
                 </div>
             </header>
             <div className="dashboard">
