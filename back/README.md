@@ -53,3 +53,31 @@ Our use cases:
 
 9. Remove Category               | - Emil
     To test, click "Remove Category" for the desired category
+
+10. List DonationCenters Org
+
+11. Change password
+
+12. Remove Category Item
+
+13. Edit Category Item
+
+14. Show DC Dashboard
+
+15. List Inventory
+
+16. Remove WishList item
+
+17. Map Donation Centers
+
+18. Prepare Box
+
+19. Add Item
+
+20. Remove Item
+
+21. Prepare Box
+
+22. Complete Box Donation
+
+23. Add WishList item
