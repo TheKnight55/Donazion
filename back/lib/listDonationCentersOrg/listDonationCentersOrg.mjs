@@ -26,8 +26,8 @@ export const handler = async (event) => {
           l.zipcode,
           l.latitude,
           l.longitude,
-          COALESCE(SUM(i.quantity), 0) AS totalItems,
-          COALESCE(SUM(i.market_value * i.quantity), 0) AS totalValue
+          COALESCE(COUNT(i.item_name), 0) AS totalItems,
+          COALESCE(SUM(i.market_value), 0) AS totalValue
 
         FROM donazion.donation_center dc
 
@@ -79,7 +79,9 @@ export const handler = async (event) => {
         response.donationCenters = donationCenters;
     }
     catch (error) {
-        response.error = `error: ${JSON.stringify(event)}`;
+        console.error("Database error:", error);
+        response.statusCode = 500;
+        response.error = error instanceof Error ? error.message : String(error);
     }
     // Since pool is defined OUTSIDE of lambda function,
     // no need to end() or close()
