@@ -14,25 +14,28 @@ The `cdk.json` file tells the CDK Toolkit how to execute your app.
 * `npx cdk synth`   emits the synthesized CloudFormation template
 
 Snyder Mendez : snydermendes, Gaming PC
-<<NAME-Student-2>> : git-alias-1, git-alias-2, ...
-<<NAME-Student-3>> : git-alias-1, git-alias-2, ...
-<<NAME-Student-4>> : git-alias-1, git-alias-2, ...
+Emil Muzafarov : TheKnight55
+Deni Jordhani : git-alias-1, git-alias-2, ...
+Stephen Garrett : git-alias-1, git-alias-2, ...
 
 Our use cases:
 
 1. Login Organization            | - Emil
-    To test, use email: login@donazion.com and password: banana1234
+    To test, use email: login@donazion.com and password: peak
     Select Organization from the dropdown menu and press "Log In"
 
+
 2. Show Dashboard Orgnization    | - Stephen
+
 
 3. Add Category	                 | - Emil
     To test, type the name of the category into the white input field to the left of "Add Category" button. Then, click "Add Category"
 
-4. Upload Category Items	     | - Snyder
-    To test, go the the "Organization" page, and click the "Add category item" button.
-    Then you will be prompted to enter the necessary information.
-    Once all the data is input, you can check the console for the status code and what it means.
+
+4. Upload Category Items	     | - Snyder & Emil
+    To test, go the the "Organization" page, and click the input to choose a file. Select the csv file from your computer and click "Bulk Upload Items". The csv file must be in the format name,minPrice,maxPrice without spaces. The first line must be name,minPrice,maxPrice and the following lines after that first one must follow that format with the actual values. An example test.csv file is provided.
+    
+    Once all the data is in, you can check the console for the status code and what it means.
     Since you can add multiple items at once, there can be status code 200, 207, or 400.
 
     Status Code: 200
@@ -45,11 +48,14 @@ Our use cases:
     Status Code: 400
     All items failed, nothing happened
 
+
 5. Register DonationCenter	     | - Deni
 
+
 6. DC: Login DonationCenter	     | - Snyder
-    To test, use email: food.pantry@gmail.com and password: password123
+    To test with an existing donation center, use email: food.pantry@gmail.com and password: password123
     Select Donation Center from the dropdown menu and press "Log In"
+
     
 7. Remove DonationCenter	     | - Deni
 
@@ -58,12 +64,19 @@ Our use cases:
 9. Remove Category               | - Emil
     To test, click "Remove Category" for the desired category
 
+
 10. List DonationCenters Org
 
-11. Change password
+
+11. Change password              | - Emil
+    To test, click "Change Password" on organization dashboard and fill in the username (email) used to register the organization.
+    Enter and confirm the new password in the input fields, and click "Set Password". You can click close when done.
+    On the login page, select "Organization" from the drop down after "Login as:" text and follow the same steps.
+
 
 12. Remove Category Item	     | - Snyder
     To test, go to the "Organization" page and click the "Remove" button on a category item.
+
 
 13. Edit Category Item	         | - Snyder
     To test, go to the "Organization" page and click the "Edit" button on a category item.
@@ -79,14 +92,24 @@ Our use cases:
 
 17. Map Donation Centers
 
-18. Prepare Box
+
+18. Prepare Box                  | - Emil
+    To test, click "continue as donor" to access the donor dashboard.
+    Next, click "Prepare Box" and enter the name of the donation center in the input field next to "Box to:". Use 
+
 
 19. Add Item
+    Once the the name of the donation center is entered to prepare a box, to test adding an item enter an existing category in the Donazion organization. You can click "See available category items" to see a list of existing categories. Once a valid category is entered, an item and market value inputs will appear. Enter the relevant information into them and click "Add Item". Once an item has been added, it will appear below the "Prepare Box" button.
+
 
 20. Remove Item
+    Once an item has been added, to test removing it click "Remove Item".
 
-21. Prepare Box
 
-22. Complete Box Donation
+21. Complete Box Donation
+    Once there are item(s) in the box, to test completing donation click "Complete Box Donation" with the input field next to "Box to:" containing the name of the donation center.
+
+
+22. Search Donation Centers by wishlist
 
 23. Add WishList item
