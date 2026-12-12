@@ -16,7 +16,7 @@ The `cdk.json` file tells the CDK Toolkit how to execute your app.
 Snyder Mendes : snydermendes, Gaming PC
 Emil Muzafarov : TheKnight55
 Deni Jordhani : git-alias-1, git-alias-2, ...
-Stephen Garrett : git-alias-1, git-alias-2, ...
+Stephen Garrett : effergy1
 
 Our use cases:
 
