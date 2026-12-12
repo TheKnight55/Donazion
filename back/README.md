@@ -26,7 +26,7 @@ Our use cases:
 
 
 2. Show Dashboard Orgnization    | - Stephen
-
+    going to the /organization/ page will show all of the catagroes and there catgory items and buttons to add more and go to the list DC and the change password
 
 3. Add Category	                 | - Emil
     To test, type the name of the category into the white input field to the left of "Add Category" button. Then, click "Add Category"
@@ -60,12 +60,10 @@ Our use cases:
 7. Remove DonationCenter	     | - Deni
 
 8. List DonationCenters Org	     | - Stephen
+    To test, clicking the "List Donation Centers" on the organiztion dash page will show the pagination list of the donation centers name, address, email, total items, and inventory value.
 
 9. Remove Category               | - Emil
     To test, click "Remove Category" for the desired category
-
-
-10. List DonationCenters Org
 
 
 11. Change password              | - Emil
@@ -90,7 +88,8 @@ Our use cases:
 
 16. Remove WishList item
 
-17. Map Donation Centers
+17. Map Donation Centers         | - Stephen
+    To test, go to the donor page and click the "Find by Map" and that will take you to donor/donation-centers-map where typing a zipcode and clicking search will move the map to said zipcode and clicking on a blue location icon will show that donation centers information, if a doncation center has invaild Lat and Long coorinates it will not show.
 
 
 18. Prepare Box                  | - Emil
@@ -110,6 +109,11 @@ Our use cases:
     Once there are item(s) in the box, to test completing donation click "Complete Box Donation" with the input field next to "Box to:" containing the name of the donation center.
 
 
-22. Search Donation Centers by wishlist
+22. Search Donation Centers by wishlist | - Stephen
+    To test, go to the donor page and click the "Find by Wishlist" and that will take you to donor/donation-centers-wishlist clicking on the box and typing a correct letter will show the wishlist items with that letter, clicking the item in the drop down will add it to the search of any DC with any of the items. clicking serach will show/update the pagination list
 
 23. Add WishList item
+
+23. List DonationCenters Don     | - Stephen
+    To test, go to the donor page and click the "Find by List" and that will take you to donor/donation-centers-list which shows all of the donation centers name, address, and email in a pagination list.
+    
